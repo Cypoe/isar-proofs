@@ -121,3 +121,28 @@ observe to the identical class — cross-carrier observational
 equivalence, evaluated. `readback.isSome` is the degenerate
 classifier: a δ or ε principal at a term slot is `.superposed`,
 its own observation — no λ-denotation claimed, none smuggled.
+
+Stage (b.4) — the residual privilege is semantic, not wire, and the
+discharge is operational (frag 0067). Removing ISK from the
+`Kernel` interface demoted it as *presentation*, but
+`InvariantLayer := Quotient operEqSetoid` is still definitionally
+the SKI quotient — SKI migrated from wire to currency. The
+"solve it with a second-basis quotient iso" reflex (BCKW, Iota)
+was rejected as a switcheroo: combinator-to-combinator iso leaves
+`ISKSubtype` the definitional hub and proves nothing about
+independence from combinatory logic itself. The honest route is a
+different operational model landing in the same quotient —
+`DegenerateNet / NetEq ≃ InvariantLayer`. First half landed:
+`.superposed` is no longer a literal-Net fallback; it carries
+`NetLayer rt` — classes of `EqvGen (step ∨ NetIso)`. Equational
+closure rather than bare joinability because transitivity needs
+confluence (Lafont's theorem — believed, not proven); the closure
+is a setoid by construction and contains joinability
+(`NetJoin.toNetEq`). `NetIso` is relabeling-equivalence — a net is
+its wiring modulo agent indices; without it `nf (compile! redex)`
+and `compile! reduct` split classes on index layout alone, which
+would make the class-id semantically wrong. Mechanical evidence:
+`netIsoCheck` verifies per-term that the net-nf of a compiled
+β-redex is a relabeling of the compiled reduct (dup/K/identity —
+forward-simulation *shape*; the `LRed → NetEq` theorem is the
+named next step, not asserted).

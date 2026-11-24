@@ -53,8 +53,8 @@ principal at a term slot is not.
 `nfBounded → readback → compileISK → ⟦·⟧`, so a net's observation
 is a class in the *same* `Quotient operEqSetoid` that observes ISK
 terms — cross-carrier `sim` is literal. `LObs` is four-valued:
-`.nf` a layer class, `.superposed` a non-degenerate nf (each its
-own class — no semantic quotient claimed), `.divergent`,
+`.nf` a layer class, `.superposed` a non-degenerate nf's class in
+`NetLayer` (rewrite+iso quotient — see frag 0067), `.divergent`,
 `.refused`. `compileISK` is a pure S/K/I bracket abstraction
 (`LambdaFragment.compile` optimizes with `comp`, which leaves the
 `ISKTerm` fragment); free vars inject as the closed family
@@ -118,9 +118,8 @@ guard.
 - `degMap` is only honest on the `DegNFNet` subtype — past
   normal-and-degenerate nets, the encode/decode round trip is
   the readback-correctness simulation theorem, deliberately not
-  asserted. `.superposed` keeps non-degenerate nfs as their own
-  observations rather than manufacturing a quotient we can't
-  justify.
+  asserted. `.superposed` is quotiented by `NetLayer`
+  (rewrite+iso classes — frag 0067), not literal equality.
 - `lambdaObs`'s `.nf` reads the root branch's *term shape* —
   for nets with a non-trivial interface environment (e.g. the
   γδ grid) the observation is the root projection's class, not

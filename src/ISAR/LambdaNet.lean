@@ -367,31 +367,33 @@ def compileISK (t : LTerm) : ISKSubtype :=
 
 /-- The λ regime's observation: the normal form's class **in the
     Invariant Layer** (same `Quotient operEqSetoid` that observes ISK
-    terms), the non-degenerate remainder as itself, or the two
+    terms), the non-degenerate remainder's class in the **net layer**
+    (`NetLayer` — rewrite+iso classes, not literal syntax), or the two
     failure modes. -/
-inductive LObs where
-  | nf : InvariantLayer → LObs
-  | superposed : Net → LObs
+inductive LObs (rt : RuleTable) where
+  | nf : InvariantLayer → LObs rt
+  | superposed : NetLayer rt → LObs rt
   | divergent
   | refused
 
 /-- Observe a net by running it, then reading the normal form back and
     landing its term in the Invariant Layer.  A non-degenerate normal
-    form is `.superposed` — its own class, honestly named. -/
-def lambdaObs (rt : RuleTable) (fuel : Nat) (n : Net) : LObs :=
+    form is `.superposed` — its class in `NetLayer`, so nets that
+    rewrite or relabel into the same superposed shape observe equal. -/
+def lambdaObs (rt : RuleTable) (fuel : Nat) (n : Net) : LObs rt :=
   match nfBounded rt fuel n with
   | .nf n' =>
     match readback n' with
     | some t => .nf (toInvariantLayer (compileISK t))
-    | none => .superposed n'
+    | none => .superposed (toNetLayer rt n')
   | .divergent => .divergent
   | .refused => .refused
 
-/-- The λ-observational regime on nets: `sim` is "same layer class of
-    the residual term" on the degenerate fragment, literal equality on
-    the superposed remainder. -/
+/-- The λ-observational regime on nets: `sim` is "same layer class" —
+    in the ISK quotient on the degenerate fragment, in the net
+    quotient on the superposed remainder. -/
 def lambdaRegime (rt : RuleTable) (fuel : Nat) : ObservationRegime Net where
-  Obs := LObs
+  Obs := LObs rt
   observe := lambdaObs rt fuel
   ObsEq := (· = ·)
   is_equiv := ⟨fun _ => rfl, Eq.symm, Eq.trans⟩
@@ -407,7 +409,7 @@ def DegNFNet (rt : RuleTable) (fuel : Nat) : Type :=
 
 def degNFRegime (rt : RuleTable) (fuel : Nat) :
     ObservationRegime (DegNFNet rt fuel) where
-  Obs := LObs
+  Obs := LObs rt
   observe := fun n => lambdaObs rt fuel n.1
   ObsEq := (· = ·)
   is_equiv := ⟨fun _ => rfl, Eq.symm, Eq.trans⟩
@@ -504,5 +506,33 @@ example : (match lambdaObs γδε 8 supNet with
 -- divergence stays divergence through the λ lens
 example : lambdaObs γδε 6 loopNet = .divergent := rfl
 example : lambdaObs γδε 0 gammaDeltaNet = .divergent := rfl
+
+/-- The β reduct of `dupApp`, compiled directly: `(y y)`. -/
+def dupReduct : LTerm := .app (.var 0) (.var 0)
+/-- The β reduct of `kApp`, compiled directly: `λy.z`. -/
+def kReduct : LTerm := .abs (.var 1)
+
+/-- nf of `compile! dupApp`: dead agents leave holes `{_,1,_,3}`, the
+    directly-compiled reduct packs them `{0,1}` — `f` is the
+    relabeling. -/
+def dupIsoMap : Nat → Nat := fun a => if a = 2 then 1 else a
+/-- Same for `kApp`: ε lands at index 1 in the reduct's packing. -/
+def kIsoMap : Nat → Nat := fun a => if a = 3 then 1 else a
+
+-- Forward-simulation *shape*, mechanically checked: the net normal
+-- form of a compiled β-redex is a relabeling (NetIso) of the
+-- directly-compiled reduct — agent indices differ (the splice leaves
+-- holes), the wiring does not.  The Prop-level `netIsoCheck → NetIso`
+-- soundness lemma and the `LRed → NetEq` simulation theorem are the
+-- named next steps, not asserted here.
+example : netIsoCheck
+    ((nfNet γδε 16 (compile! dupApp)).getD ⟨#[], [], 0⟩)
+    (compile! dupReduct) dupIsoMap = true := by decide
+example : netIsoCheck
+    ((nfNet γδε 16 (compile! kApp)).getD ⟨#[], [], 0⟩)
+    (compile! kReduct) kIsoMap = true := by decide
+example : netIsoCheck
+    ((nfNet γδε 16 (compile! idApp)).getD ⟨#[], [], 0⟩)
+    (compile! (.var 0)) (fun a => a) = true := by decide
 
 end ISAR

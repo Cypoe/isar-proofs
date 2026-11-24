@@ -44,14 +44,14 @@ namespace ISAR
 inductive PortEnd where
   | port (agent : Nat) (index : Nat)
   | free (index : Nat)
-deriving DecidableEq, Repr, Inhabited
+deriving DecidableEq, Repr, Inhabited, BEq
 
 /-- An agent: a label and an arity.  Port `0` is principal; ports
     `1 … arity` are auxiliary. -/
 structure Agent where
   label : Nat
   arity : Nat
-deriving DecidableEq, Repr
+deriving DecidableEq, Repr, BEq
 
 /-- A net: agents (holes where erased) plus the wiring — each wire an
     unordered end pair stored once. -/
@@ -381,6 +381,126 @@ example : loopNet.check = true := by decide
 -- reducible net is the ⊥ class:
 #eval nfBounded γδε 6 loopNet
 #eval nfBounded γδε 0 gammaDeltaNet
+
+/-! ## The net layer — rewrite + isomorphism classes
+
+A net is a *graph*: its content is the wiring, not the agent indices.
+So the net-side equivalence must close over both rewrites and
+relabelings.  `NetEq` is the equational closure of `step ∨ iso` — a
+setoid by construction, no confluence proof needed.  It coincides
+with joinability wherever confluence holds (Lafont's theorem for the
+γδε fragment — believed, not yet proven here); until then the
+closure is the honest form, and `NetJoin` is proven to sit inside it.
+-/
+
+/-- One adopted rewrite step (validated — `netStep_checked` applies). -/
+def NetStepRel (rt : RuleTable) (n n' : Net) : Prop :=
+  netStep rt n = some (some n')
+
+/-- Multi-step rewrite reachability. -/
+abbrev NetStepStar (rt : RuleTable) : Net → Net → Prop :=
+  Relation.ReflTransGen (NetStepRel rt)
+
+/-- Joinability: a common reduct.  Contained in `NetEq` by
+    `NetJoin.toNetEq`; equality with it needs confluence. -/
+def NetJoin (rt : RuleTable) (n m : Net) : Prop :=
+  ∃ k, NetStepStar rt n k ∧ NetStepStar rt m k
+
+/-- Relabel an end along an agent-index map — interface ends are
+    untouched. -/
+def mapEnd (f : Nat → Nat) : PortEnd → PortEnd
+  | .port a k => .port (f a) k
+  | .free i => .free i
+
+/-- A wire as an ordered canonical tuple — the two ends sorted, so a
+    wire's end order is representation, not content. -/
+def endKey : PortEnd → Nat × Nat
+  | .free i => (0, i)
+  | .port a k => (a + 1, k)
+
+def keyLt (p q : Nat × Nat) : Bool :=
+  p.1 < q.1 || (p.1 == q.1 && p.2 < q.2)
+
+def canonWire (x y : PortEnd) : Nat × Nat × Nat × Nat :=
+  let a := endKey x; let b := endKey y
+  if keyLt a b then (a.1, a.2, b.1, b.2) else (b.1, b.2, a.1, a.2)
+
+/-- Multiset equality of canonicalized wires: same wires, same
+    multiplicities, any order. -/
+def wireMultisetEq (l1 l2 : List (PortEnd × PortEnd)) : Bool :=
+  let k1 := l1.map (fun (x, y) => canonWire x y)
+  let k2 := l2.map (fun (x, y) => canonWire x y)
+  k1.all (fun w => k1.count w == k2.count w) &&
+  k2.all (fun w => k1.count w == k2.count w)
+
+/-- Relabeling equivalence — the graph-ness of the carrier: a net is
+    its wiring modulo agent indices.  `f` maps `n`'s live agents onto
+    `m`'s, preserving agent content, frees, and the wire multiset
+    (each wire an unordered multiset of two ends). -/
+def NetIso (n m : Net) : Prop :=
+  n.freeArity = m.freeArity ∧
+  ∃ f : Nat → Nat,
+    (∀ a ag, n.agents[a]? = some (some ag) →
+             m.agents[f a]? = some (some ag)) ∧
+    (∀ b ag, m.agents[b]? = some (some ag) → ∃ a, f a = b) ∧
+    List.Perm
+      (n.wires.map (fun (x, y) =>
+        Multiset.ofList [mapEnd f x, mapEnd f y]))
+      (m.wires.map (fun (x, y) => Multiset.ofList [x, y]))
+
+/-- The net equivalence generator: a step or a relabeling. -/
+def NetGenRel (rt : RuleTable) (a b : Net) : Prop :=
+  NetStepRel rt a b ∨ NetIso a b
+
+/-- The net layer's equivalence — the equational closure of
+    step-or-iso. -/
+def NetEq (rt : RuleTable) : Net → Net → Prop :=
+  Relation.EqvGen (NetGenRel rt)
+
+def netEqSetoid (rt : RuleTable) : Setoid Net :=
+  Relation.EqvGen.setoid (NetGenRel rt)
+
+/-- The net-side invariant layer — classes of nets modulo rewrites
+    and relabeling. -/
+def NetLayer (rt : RuleTable) : Type := Quotient (netEqSetoid rt)
+
+def toNetLayer (rt : RuleTable) (n : Net) : NetLayer rt :=
+  Quotient.mk _ n
+
+/-- Joinability sits inside the equational closure: the common reduct
+    is the zigzag apex. -/
+theorem NetJoin.toNetEq {rt : RuleTable} {n m : Net}
+    (h : NetJoin rt n m) : NetEq rt n m := by
+  obtain ⟨k, hn, hm⟩ := h
+  have toEq : ∀ {a b}, NetStepStar rt a b → NetEq rt a b := by
+    intro a b hab
+    induction hab with
+    | refl => exact Relation.EqvGen.refl _
+    | tail _ hstep ih =>
+      exact Relation.EqvGen.trans _ _ _ ih
+        (Relation.EqvGen.rel _ _ (Or.inl hstep))
+  exact Relation.EqvGen.trans _ _ _ (toEq hn)
+    (Relation.EqvGen.symm _ _ (toEq hm))
+
+/-- Is a live agent at index `a`? -/
+def Net.liveAt (n : Net) (a : Nat) : Bool :=
+  match n.agents[a]? with | some (some _) => true | _ => false
+
+/-- Candidate-witness checker for `NetIso`: verifies that `f` maps the
+    live agents, covers `m`'s live agents, and preserves the wire
+    multiset — all within array bounds.  Evidence machinery; the
+    `netIsoCheck → NetIso` soundness lemma is the named next step. -/
+def netIsoCheck (n m : Net) (f : Nat → Nat) : Bool :=
+  n.freeArity == m.freeArity &&
+  (List.range n.agents.size).all (fun a =>
+    match n.agents[a]? with
+    | some (some ag) => m.agents[f a]? == some (some ag)
+    | _ => true) &&
+  (List.range m.agents.size).all (fun b =>
+    !m.liveAt b || (List.range n.agents.size).any
+      (fun a => f a == b && n.liveAt a)) &&
+  wireMultisetEq (n.wires.map (fun (x, y) => (mapEnd f x, mapEnd f y)))
+    m.wires
 
 /-- The carrier plugged into the generic machinery — `Kernel Net
     (inetRegime γδε fuel)`, the substrate kernel, canonical hom, and a
