@@ -32,11 +32,12 @@ instead of a raw syntactic fallback.
 **`NetIso` — relabeling equivalence.** A net is a graph: its content
 is the wiring, not the agent indices. `NetIso n m` asserts a
 live-agent relabeling `f : Nat → Nat` preserving agent content,
-`freeArity`, and the wire multiset (each wire an unordered
-two-element multiset of ends, so end order is representation, not
-content). Without iso, `nf (compile! ((λx.x x) y))` and
-`compile! (y y)` are in *different* classes purely from
-agent-index layout — the class-id would be semantically wrong.
+`freeArity`, and the wire *set* (each wire unordered: either end
+order counts — set rather than multiset equality, they coincide on
+`check`-valid nets where every end occurs once). Without iso,
+`nf (compile! ((λx.x x) y))` and `compile! (y y)` are in *different*
+classes purely from agent-index layout — the class-id would be
+semantically wrong.
 
 **`NetStepRel` / `NetStepStar` / `NetJoin`** — one validated step
 (`netStep = some (some n')`), reflexive-transitive reachability, and
@@ -51,10 +52,12 @@ net-confluence is Lafont's theorem — believed, not yet proven here.
 `NetJoin.toNetEq` proves the joinable side sits inside the closure
 (the common reduct is the zigzag apex).
 
-**`netIsoCheck`** — a bounded candidate-witness checker (agent map,
-live coverage, wire multiset via canonical end-keys). Evidence
-machinery; the `netIsoCheck → NetIso` soundness lemma is the named
-next step, not asserted.
+**`netIsoCheck` + `netIsoCheck_sound`** — a bounded
+candidate-witness checker (agent map, live coverage, unordered
+wire-set membership both directions) whose soundness lemma is
+*proven*: a true check exhibits `f` as a `NetIso` witness. The bool
+is now evidence machinery feeding real `NetIso`/`NetEq` terms, not
+a parallel story.
 
 ## What landed (`LambdaNet.lean`)
 
@@ -67,19 +70,22 @@ lands in `Quotient (step ∨ iso)-closure` (net-presented). The
 two layers — degenerate nets project into the SKI-presented layer,
 superposed nets live in the net layer.
 
-## Mechanical evidence (all `decide`-checked)
+## Mechanical evidence — forward simulation proved per-term
 
-| claim | check |
+The flagship is not a bool but a `NetEq` proof term — the full
+chain `compile! redex →step nf →iso compile! reduct`:
+
+| claim | proof |
 |---|---|
-| `nf (compile! ((λx.x x) y))` ~iso `compile! (y y)` | `netIsoCheck` with `2↦1` — the splice leaves agent holes `{_,1,_,3}`, the direct compile packs `{0,1}` — **wiring identical** |
-| `nf (compile! ((λx.λy.x) z))` ~iso `compile! (λy.z)` | `netIsoCheck` with `3↦1` |
-| `nf (compile! ((λx.x) y))` ~iso `compile! y` | identity relabeling |
+| `NetEq γδε (compile! ((λx.x x) y)) (compile! (y y))` | one γγ step (`decide` on the `netStep` equality), then `netIsoCheck_sound` on `2↦1` — the splice leaves holes `{_,1,_,3}`, the direct compile packs `{0,1}` — wiring identical |
+| `NetEq γδε (compile! ((λx.λy.x) z)) (compile! (λy.z))` | same shape, `3↦1` |
+| `NetEq γδε (compile! ((λx.x) y)) (compile! y)` | same shape, identity relabeling |
 
-These are the forward-simulation *shape* verified per-term: the
-net-level β-reduct is exactly the compiled λ-reduct modulo
-relabeling — `NetEq`, not just `sim`. The `LRed t u →
-NetEq γδε (compile! t) (compile! u)` theorem itself is the named
-next step.
+Each β-redex is a single γγ-annihilation from its nf, verified by
+`decide` on the `netStep` equality; the iso half is `decide` +
+soundness. This is forward simulation *for these terms* in the
+net layer — the uniform `LRed t u → NetEq (compile! t) (compile! u)`
+(substitution commuting with `compile`) is the named next step.
 
 ## Trade-offs / refusals
 
@@ -89,9 +95,11 @@ next step.
   stating `EqvGen` keeps the quotient honest without asserting an
   unproven theorem. When/if a net-confluence proof lands, `NetEq`
   collapses to joinability and the class-id tightens for free.
-- `NetIso`'s wire clause is `List.Perm` of wire-multisets —
-  semantic, not executable; `netIsoCheck` is the decidable side and
-  its soundness lemma is pending.
+- `NetIso`'s wire clause is set membership both directions, not
+  `List.Perm` of wire-multisets — they coincide on `check`-valid
+  nets (each end used once, so no multiplicity to track); the set
+  form is what `netIsoCheck_sound` discharges today. A multiset
+  refinement is available if non-checked nets ever need iso.
 - `netIsoCheck` verifies a *candidate* `f`; it is not iso-decision
   (graph-canonization is deliberately out of scope at this stage).
 - `.nf`'s root-projection limitation (named in frag 0066) is

@@ -141,8 +141,11 @@ is a setoid by construction and contains joinability
 (`NetJoin.toNetEq`). `NetIso` is relabeling-equivalence — a net is
 its wiring modulo agent indices; without it `nf (compile! redex)`
 and `compile! reduct` split classes on index layout alone, which
-would make the class-id semantically wrong. Mechanical evidence:
-`netIsoCheck` verifies per-term that the net-nf of a compiled
-β-redex is a relabeling of the compiled reduct (dup/K/identity —
-forward-simulation *shape*; the `LRed → NetEq` theorem is the
-named next step, not asserted).
+would make the class-id semantically wrong. And the evidence is
+*proved*, not just checked: `netIsoCheck_sound` lifts the
+decidable candidate-witness check to `NetIso`, so the per-term
+forward-simulation statements — `NetEq (compile! redex)
+(compile! reduct)` for the dup/K/identity β-cases — are real
+`EqvGen` proof terms (one `netStep`, one iso, one transitivity).
+The uniform `LRed t u → NetEq (compile! t) (compile! u)` — subst
+commuting with `compile` — is the named next step, not asserted.

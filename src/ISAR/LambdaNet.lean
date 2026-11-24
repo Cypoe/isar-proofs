@@ -519,20 +519,38 @@ def dupIsoMap : Nat → Nat := fun a => if a = 2 then 1 else a
 /-- Same for `kApp`: ε lands at index 1 in the reduct's packing. -/
 def kIsoMap : Nat → Nat := fun a => if a = 3 then 1 else a
 
--- Forward-simulation *shape*, mechanically checked: the net normal
--- form of a compiled β-redex is a relabeling (NetIso) of the
--- directly-compiled reduct — agent indices differ (the splice leaves
--- holes), the wiring does not.  The Prop-level `netIsoCheck → NetIso`
--- soundness lemma and the `LRed → NetEq` simulation theorem are the
--- named next steps, not asserted here.
-example : netIsoCheck
-    ((nfNet γδε 16 (compile! dupApp)).getD ⟨#[], [], 0⟩)
-    (compile! dupReduct) dupIsoMap = true := by decide
-example : netIsoCheck
-    ((nfNet γδε 16 (compile! kApp)).getD ⟨#[], [], 0⟩)
-    (compile! kReduct) kIsoMap = true := by decide
-example : netIsoCheck
-    ((nfNet γδε 16 (compile! idApp)).getD ⟨#[], [], 0⟩)
-    (compile! (.var 0)) (fun a => a) = true := by decide
+/-- Concrete normal forms of the three redexes — the zigzag apexes. -/
+def dupAppNF : Net := (nfNet γδε 16 (compile! dupApp)).getD ⟨#[], [], 0⟩
+def kAppNF : Net := (nfNet γδε 16 (compile! kApp)).getD ⟨#[], [], 0⟩
+def idAppNF : Net := (nfNet γδε 16 (compile! idApp)).getD ⟨#[], [], 0⟩
+
+-- Forward simulation, per-term and *proved* — the full chain
+-- `compile! redex →step nf →iso compile! reduct`, so
+-- `NetEq γδε (compile! redex) (compile! reduct)` in one transitivity.
+-- Each redex is a single γγ-annihilation from its nf (`decide` on the
+-- `netStep` equality), and `netIsoCheck_sound` lifts the relabeling.
+-- The uniform `LRed t u → NetEq (compile! t) (compile! u)` theorem —
+-- substitution commuting with `compile` — is the named next step.
+example : NetEq γδε (compile! dupApp) (compile! dupReduct) :=
+  Relation.EqvGen.trans _ _ _
+    (Relation.EqvGen.rel _ _
+      (Or.inl (show netStep γδε (compile! dupApp) = some (some dupAppNF)
+                 from by decide)))
+    (Relation.EqvGen.rel _ _
+      (Or.inr (netIsoCheck_sound (f := dupIsoMap) (by decide))))
+example : NetEq γδε (compile! kApp) (compile! kReduct) :=
+  Relation.EqvGen.trans _ _ _
+    (Relation.EqvGen.rel _ _
+      (Or.inl (show netStep γδε (compile! kApp) = some (some kAppNF)
+                 from by decide)))
+    (Relation.EqvGen.rel _ _
+      (Or.inr (netIsoCheck_sound (f := kIsoMap) (by decide))))
+example : NetEq γδε (compile! idApp) (compile! (.var 0)) :=
+  Relation.EqvGen.trans _ _ _
+    (Relation.EqvGen.rel _ _
+      (Or.inl (show netStep γδε (compile! idApp) = some (some idAppNF)
+                 from by decide)))
+    (Relation.EqvGen.rel _ _
+      (Or.inr (netIsoCheck_sound (f := fun a => a) (by decide))))
 
 end ISAR

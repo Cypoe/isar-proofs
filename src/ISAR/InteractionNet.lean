@@ -412,41 +412,26 @@ def mapEnd (f : Nat → Nat) : PortEnd → PortEnd
   | .port a k => .port (f a) k
   | .free i => .free i
 
-/-- A wire as an ordered canonical tuple — the two ends sorted, so a
-    wire's end order is representation, not content. -/
-def endKey : PortEnd → Nat × Nat
-  | .free i => (0, i)
-  | .port a k => (a + 1, k)
-
-def keyLt (p q : Nat × Nat) : Bool :=
-  p.1 < q.1 || (p.1 == q.1 && p.2 < q.2)
-
-def canonWire (x y : PortEnd) : Nat × Nat × Nat × Nat :=
-  let a := endKey x; let b := endKey y
-  if keyLt a b then (a.1, a.2, b.1, b.2) else (b.1, b.2, a.1, a.2)
-
-/-- Multiset equality of canonicalized wires: same wires, same
-    multiplicities, any order. -/
-def wireMultisetEq (l1 l2 : List (PortEnd × PortEnd)) : Bool :=
-  let k1 := l1.map (fun (x, y) => canonWire x y)
-  let k2 := l2.map (fun (x, y) => canonWire x y)
-  k1.all (fun w => k1.count w == k2.count w) &&
-  k2.all (fun w => k1.count w == k2.count w)
-
 /-- Relabeling equivalence — the graph-ness of the carrier: a net is
     its wiring modulo agent indices.  `f` maps `n`'s live agents onto
-    `m`'s, preserving agent content, frees, and the wire multiset
-    (each wire an unordered multiset of two ends). -/
+    `m`'s, preserving agent content, `freeArity`, and the wire *set*
+    (each wire unordered: either end order counts).  Wire-set rather
+    than wire-multiset equality: they coincide on `check`-valid nets,
+    where every end occurs once; the set form is what
+    `netIsoCheck_sound` can discharge today. -/
 def NetIso (n m : Net) : Prop :=
   n.freeArity = m.freeArity ∧
   ∃ f : Nat → Nat,
     (∀ a ag, n.agents[a]? = some (some ag) →
              m.agents[f a]? = some (some ag)) ∧
     (∀ b ag, m.agents[b]? = some (some ag) → ∃ a, f a = b) ∧
-    List.Perm
-      (n.wires.map (fun (x, y) =>
-        Multiset.ofList [mapEnd f x, mapEnd f y]))
-      (m.wires.map (fun (x, y) => Multiset.ofList [x, y]))
+    (∀ x y, (x, y) ∈ n.wires →
+             (mapEnd f x, mapEnd f y) ∈ m.wires ∨
+             (mapEnd f y, mapEnd f x) ∈ m.wires) ∧
+    (∀ x y, (x, y) ∈ m.wires →
+             ∃ x' y', (x', y') ∈ n.wires ∧
+               ((mapEnd f x', mapEnd f y') = (x, y) ∨
+                (mapEnd f y', mapEnd f x') = (x, y)))
 
 /-- The net equivalence generator: a step or a relabeling. -/
 def NetGenRel (rt : RuleTable) (a b : Net) : Prop :=
@@ -487,20 +472,61 @@ def Net.liveAt (n : Net) (a : Nat) : Bool :=
   match n.agents[a]? with | some (some _) => true | _ => false
 
 /-- Candidate-witness checker for `NetIso`: verifies that `f` maps the
-    live agents, covers `m`'s live agents, and preserves the wire
-    multiset — all within array bounds.  Evidence machinery; the
-    `netIsoCheck → NetIso` soundness lemma is the named next step. -/
+    live agents, covers `m`'s live agents, and preserves the wire set
+    (unordered wires) — all within array bounds.  `decide` keeps every
+    clause a decidable proposition so `netIsoCheck_sound` can lift it
+    straight to `NetIso`. -/
 def netIsoCheck (n m : Net) (f : Nat → Nat) : Bool :=
-  n.freeArity == m.freeArity &&
+  decide (n.freeArity = m.freeArity) &&
   (List.range n.agents.size).all (fun a =>
     match n.agents[a]? with
-    | some (some ag) => m.agents[f a]? == some (some ag)
+    | some (some ag) => decide (m.agents[f a]? = some (some ag))
     | _ => true) &&
   (List.range m.agents.size).all (fun b =>
     !m.liveAt b || (List.range n.agents.size).any
-      (fun a => f a == b && n.liveAt a)) &&
-  wireMultisetEq (n.wires.map (fun (x, y) => (mapEnd f x, mapEnd f y)))
-    m.wires
+      (fun a => decide (f a = b) && n.liveAt a)) &&
+  n.wires.all (fun (x, y) =>
+    m.wires.any (fun w =>
+      decide (w = (mapEnd f x, mapEnd f y) ∨
+              w = (mapEnd f y, mapEnd f x)))) &&
+  m.wires.all (fun (x, y) =>
+    n.wires.any (fun (x', y') =>
+      decide ((mapEnd f x', mapEnd f y') = (x, y) ∨
+              (mapEnd f y', mapEnd f x') = (x, y))))
+
+/-- The checker is sound: a true result exhibits `f` as a `NetIso`
+    witness. -/
+theorem netIsoCheck_sound {n m : Net} {f : Nat → Nat}
+    (h : netIsoCheck n m f = true) : NetIso n m := by
+  unfold netIsoCheck at h
+  rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
+      Bool.and_eq_true] at h
+  obtain ⟨⟨⟨⟨harity, hag⟩, hcover⟩, hfwd⟩, hbwd⟩ := h
+  refine ⟨of_decide_eq_true harity, f, ?_, ?_, ?_, ?_⟩
+  · intro a ag ha
+    have hlt : a < n.agents.size := by
+      rcases getElem?_eq_some_iff.mp ha with ⟨hs, -⟩; exact hs
+    have hp := (List.all_eq_true.mp hag) a (List.mem_range.mpr hlt)
+    simp only [ha] at hp
+    exact of_decide_eq_true hp
+  · intro b ag hb
+    have hlt : b < m.agents.size := by
+      rcases getElem?_eq_some_iff.mp hb with ⟨hs, -⟩; exact hs
+    have hp := (List.all_eq_true.mp hcover) b (List.mem_range.mpr hlt)
+    have hlive : m.liveAt b = true := by simp only [Net.liveAt, hb]
+    rw [hlive] at hp
+    obtain ⟨a, -, hfa⟩ := List.any_eq_true.mp hp
+    exact ⟨a, of_decide_eq_true (Bool.and_eq_true_iff.mp hfa).1⟩
+  · intro x y hxy
+    obtain ⟨w, hwm, hweq⟩ :=
+      List.any_eq_true.mp ((List.all_eq_true.mp hfwd) (x, y) hxy)
+    rcases of_decide_eq_true hweq with h1 | h1
+    · left; rwa [h1] at hwm
+    · right; rwa [h1] at hwm
+  · intro x y hxy
+    obtain ⟨⟨x', y'⟩, hmem', hprop⟩ :=
+      List.any_eq_true.mp ((List.all_eq_true.mp hbwd) (x, y) hxy)
+    exact ⟨x', y', hmem', of_decide_eq_true hprop⟩
 
 /-- The carrier plugged into the generic machinery — `Kernel Net
     (inetRegime γδε fuel)`, the substrate kernel, canonical hom, and a
