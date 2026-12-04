@@ -21,6 +21,10 @@ import ISAR.BytecodeView
 import ISAR.IotaView
 import ISAR.FlowView
 import ISAR.FlowDialect
+import ISAR.GArrowFlow
+import ISAR.GArrowISK
+import ISAR.ExtLayer
+import ISAR.ObsLayer
 import ISAR.KoruDialect
 import ISAR.KoruEmit
 import ISAR.QuantityKernel

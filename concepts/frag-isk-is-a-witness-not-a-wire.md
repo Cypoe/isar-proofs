@@ -149,3 +149,29 @@ forward-simulation statements — `NetEq (compile! redex)
 `EqvGen` proof terms (one `netStep`, one iso, one transitivity).
 The uniform `LRed t u → NetEq (compile! t) (compile! u)` — subst
 commuting with `compile` — is the named next step, not asserted.
+
+Stage (b.5) — witness-not-currency is now theorem-backed, and the
+intensional layer is disqualified twice (frags 0068–0070). The
+handoff's naive fix — ISK as a "degenerate single-object GArrowFlow
+chart" — is not unimplemented but *impossible*, and the impossibility
+is formal: `operEq_comp_id_left_fails` (`(B I) I` normalizes to stuck
+`S(KI) I`, unjoinable with `I`) proves joinability can never be a
+categorical `HomEq`; `applicative_strictly_coarser` (`SKK`/`I`
+applicatively equal, unjoinable) proves no extensional chart can
+realize into the OperEq-quotient either; and coproducts cannot exist
+in untyped SKI (single-object collapse; Church encodings fail
+`fanin_eta` off-image) — the computation/control-flow split is real
+structure, coproduct+iteration belongs to the Koru layer. The layer
+ladder that replaces the naive plan: `ExtLayer` (one-level applicative
+quotient — composition descends, application *provably* does not:
+`no_extLayer_raw_application`, one-level testing is not a congruence)
+and `ObsLayer` (contextual convergence equivalence — a congruence by
+construction, so `ObsLayer.ap` descends exactly where ExtLayer
+refuses). `ObsLayer` is representation-free *in form* — it quantifies
+only over contexts and observations, the `ObservationRegime` shape —
+but still instantiated over ISK: a witness on purpose now, no longer
+by accident. The discharge path is unchanged and sharper: the second
+inhabitant (`DegenerateNet` landing in the same observational
+convergence shape) is what makes representation-freeness a fact.
+Named conjectures, no sorry: the observational category laws and
+`SKK ~ctx I` are η-like facts in CIU/fundamental-lemma territory.

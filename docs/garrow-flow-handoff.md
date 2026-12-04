@@ -101,3 +101,29 @@ In the current Lean code, the right side of the August square (`ObservationRegim
   2. `c99Arrow` (starting with `KoruDialect.renderCExpr`, then `fanin` -> `if`/`switch` and `iter` -> `while`/`goto`) with `emitC99` as a `GArrowFlowHom`.
   3. `ISKSubtype / operEqRegime` as a degenerate single-object `GArrow` chart (`Obj = Unit`, `Hom () () = ISKSubtype`).
   4. `DegenerateNet / NetJoin` (`InteractionNet.lean`) as a non-SKI operational witness alongside `ISK` and `KFlow`.
+
+---
+
+## 4. Execution Status (post-handoff, this branch)
+
+### Tasks 1–3 — DONE
+
+- **Task 1 (compile & fix):** done. `GArrowFlow` needed `Obj : Type 1` (structure at `Type 2`) so `koruSemanticArrow` can take `Obj := Type`; `comp_congr` needed `.run`-projection reduction before `rw`; `denoteFlowStep.mono` mirrors `runK_mono`'s `rw`-style.
+- **Task 2 (import):** done — `import ISAR.GArrowFlow` in `src/ISAR.lean`.
+- **Task 3 (loop adequacy):** done **stronger than asked** — `denoteFlowLoop_eq` is *pointwise* in fuel (not just `FuelHom.equiv`): the `iter`/`fuelIterGo` recursion and `runK`'s `.loop` unfold to the same match tree, `inl`/`inr` exactly where `runK` has `.result`/the recursive loop call. `denoteFlowLoop_adequacy` is the one-line `FuelHom.equiv` corollary.
+
+### Task 4 — PARTIALLY DONE; item 3 REFUTED BY THEOREM
+
+- **`GArrowFlowHom` extended** — not with naive `map_sum`, but with the correct coproduct-comparison-iso shape (`sumInv`/`sumInv_left`/`sumInv_right` + `map_iter`), from which `map_inl`/`map_inr`/`map_fanin` are *derived theorems*, avoiding all `Eq.rec`/cast hell. `GArrowFlowHom` is now a genuine category (`id`/`comp`).
+- **`GArrowFlow` spec hardened** — `fanin_congr`/`fanin_eta` + Elgot laws `iter_congr`/`iter_unfold`/`iter_natural` (all proved for `koruSemanticArrow`), closing the "charts can fake `iter`" leak. `GArrowFlow.quot` (exact quotient by `HomEq`) + `toQuot`/`factorQuot`/`factorQuot_comm`/`factorQuot_uniq` — the universal property machinery.
+- **Item 3 — `ISKSubtype/operEqRegime` as degenerate single-object chart: REFUTED BY THEOREM, do not re-attempt.** Three independent formal obstructions, all proved in this branch:
+  1. `operEq_comp_id_left_fails` (`GArrowISK.lean`): categorical left identity *provably fails* under `OperEq` — `(B I) I` reduces to the stuck normal form `S(KI) I`, unjoinable with `I`. Joinability is too intensional to be any categorical `HomEq`.
+  2. `applicative_strictly_coarser` (`GArrowISK.lean`): `SKK` and `I` are applicatively equal but not joinable — so no extensional chart can satisfy `map_congr` into `Quotient operEqSetoid` either. The intensional layer is disqualified as universal realization target *twice independently*.
+  3. Coproducts cannot exist in untyped SKI: single-object coproducts collapse (`inl = inr` forces all homs equal via fanin-beta); Church-encoded coproducts satisfy beta but fail `fanin_eta` off-image. The computation/control-flow split is real mathematical structure — coproduct+iter belongs to the Koru layer, not the SKI fragment.
+- **What exists instead** (the correct shape, per the theorems):
+  - `GArrowISK.lean` — the *applicative category* of ISK (composition `B = S(KS)K` in pure SKI, all laws under `AppEq`), deliberately not a `GArrowFlow`.
+  - `ExtLayer.lean` — `Quotient appEqSetoid`; composition descends, category laws as quotient equalities; `extCollapse : InvariantLayer → ExtLayer` surjective and *provably strict* (`extCollapse_strict`, `extCollapse_not_injective`). `no_extLayer_raw_application`: application provably cannot descend — one-level applicative equality is not a congruence (`K(SKK)` vs `K(I)` counterexample).
+  - `ObsLayer.lean` — `CtxEq` (contextual convergence equivalence) *is* a congruence by construction; `ObsLayer.ap` descends — the exact operation impossible in `ExtLayer`. `obsCollapse : InvariantLayer → ObsLayer` surjective. Representation-free in form: quantifies only over contexts + observations, the `ObservationRegime` shape. Category laws and `SKK ~ctx I` are named conjectures (CIU/fundamental-lemma territory), no sorry.
+- **Remaining of Task 4:** `c99Arrow` chart (item 2) untouched; `DegenerateNet/NetJoin` realization into the observational structure (item 4) is the next major proof — the substitution-splicing commutation theorem is its load-bearing lemma; the ISK renaming/demotion (`ISKQuotient`) still pending the universal-property definition.
+
+**Future agents: read `GArrowISK.lean`/`ExtLayer.lean`/`ObsLayer.lean` and frags 0068–0070 before touching Task 4. The single-object ISK chart is not "unimplemented" — it is impossible, and the impossibility is a theorem in this repo.**
