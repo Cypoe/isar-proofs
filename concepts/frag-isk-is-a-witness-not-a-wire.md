@@ -200,3 +200,21 @@ means SKI anywhere in the tree. The wire-list congruence framework
 (NetCongruence, frag 0071) stays green but parked — iso extension and
 redex scheduling proved, the accumulator simulation correctly
 identified as the crux and correctly abandoned as a means to this end.
+
+Stage (b.7) — the universal property has a second inhabitant (frag
+0073). `c99Arrow` lands: C99 statement leaves plus typed wiring,
+observed modulo eventual fuel-agreement of denotations. The design
+decision that mattered: coproducts are genuine type-level `Sum`s in
+the object carriers, NOT tag cells in a flat store — a tag cell can
+only satisfy `fanin_eta` under a well-formedness restriction, the
+same eta failure as Church encodings one level up; real `Sum` makes
+coproduct states tagged by construction and full-strength eta holds
+for every hom. A notable convergence: since chart equality is
+denotational, all wiring laws inherit from `koruSemanticArrow`'s
+already-proved laws — the syntactic chart over leaves modulo
+observational equality is close kin to the free/initial construction,
+which now has two independent targets. Honestly open: coproduct/iter
+wiring trees are not yet single flat C statements — compiling wiring
+into flat C99 (fanin → if/switch, iter → while) is the emitC99-as-
+GArrowFlowHom increment, and it needs a SYNTACTIC Koru chart because
+koruSemanticArrow's homs are semantic functions.

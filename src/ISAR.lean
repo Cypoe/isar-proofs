@@ -24,6 +24,7 @@ import ISAR.FlowView
 import ISAR.FlowDialect
 import ISAR.GArrowFlowCore
 import ISAR.GArrowFlow
+import ISAR.C99Arrow
 import ISAR.GArrowInvariant
 import ISAR.GArrowISK
 import ISAR.ExtLayer
