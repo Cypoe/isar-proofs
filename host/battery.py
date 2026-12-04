@@ -332,7 +332,7 @@ def main() -> int:
         if suite == "lake":
             r = run_suite(u["name"], ["lake", "build",
                                       "ISAR.ObservationRegime",
-                                      "ISAR.InvariantLayer",
+                                      "ISAR.ISKQuotient",
                                       "ISAR.Futamura"],
                           _REPO, verbose=verbose, timeout=timeout)
             if r["status"] in ("pass", "pass*"):

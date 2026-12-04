@@ -120,7 +120,7 @@ def decode_bytecode_raw (t : ISKSubtype) : List Instruction :=
 Decode an OperEq-class to a bytecode observation.
 Well-defined via `compile ∘ decompile = id` and `trs_encode ∘ decode_raw = id`.
 -/
-def decode_bytecode (q : InvariantLayer) : BytecodeObs :=
+def decode_bytecode (q : ISKQuotient) : BytecodeObs :=
   Quotient.lift
     (fun t : ISKSubtype => Quotient.mk bytecodeObsSetoid (decode_bytecode_raw t))
     (fun a b (h : OperEq a b) => by

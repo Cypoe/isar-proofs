@@ -1,4 +1,4 @@
-import ISAR.InvariantLayer
+import ISAR.ISKQuotient
 import ISAR.DialectKernel
 import ISAR.TRSView
 import ISAR.BytecodeView
@@ -17,7 +17,7 @@ p_1 \sim_{\mathcal O} p_2 \;\iff\;
 \operatorname{ObsEq}(\operatorname{observe}(p_1), \operatorname{observe}(p_2))
 \]
 
-`OperEq` / `InvariantLayer` is the primary ISAR instance. Dialects supply
+`OperEq` / `ISKQuotient` is the primary ISAR instance. Dialects supply
 `QuotientMapO` maps that **preserve** a declared regime — they do not invent \(\sim\).
 
 EAL and Interaction Combinators are not regimes; they may appear later only as
@@ -61,15 +61,15 @@ def ObservationRegime.Quot {P : Type} (R : ObservationRegime P) : Type :=
   Quotient (R.toSetoid)
 
 /- =========================================================
-   Primary ISAR regime: OperEq / InvariantLayer
+   Primary ISAR regime: OperEq / ISKQuotient
    ========================================================= -/
 
 /--
 Primary substrate regime: observe an `ISKSubtype` as its `OperEq` class.
 -/
 def operEqRegime : ObservationRegime ISKSubtype where
-  Obs := InvariantLayer
-  observe := toInvariantLayer
+  Obs := ISKQuotient
+  observe := toISKQuotient
   ObsEq := (· = ·)
   is_equiv := {
     refl := fun _ => rfl
@@ -79,7 +79,7 @@ def operEqRegime : ObservationRegime ISKSubtype where
 
 theorem operEqRegime_sim_iff (t u : ISKSubtype) :
     operEqRegime.sim t u ↔ OperEq t u := by
-  dsimp [ObservationRegime.sim, operEqRegime, toInvariantLayer]
+  dsimp [ObservationRegime.sim, operEqRegime, toISKQuotient]
   -- ⊢ Quotient.mk operEqSetoid t = Quotient.mk operEqSetoid u ↔ OperEq t u
   exact (@Quotient.eq ISKSubtype operEqSetoid t u)
 
@@ -102,7 +102,7 @@ structure QuotientMap (P : Type) (R : ObservationRegime P)
     R.ObsEq (decode (S.observe (encode p))) (R.observe p)
 
 /-- A quotient map into the OperEq substrate — the ISK specialization of
-`QuotientMap`: `encode : P → ISKSubtype`, `decode : InvariantLayer → R.Obs`. -/
+`QuotientMap`: `encode : P → ISKSubtype`, `decode : ISKQuotient → R.Obs`. -/
 abbrev QuotientMapO (P : Type) (R : ObservationRegime P) :=
   QuotientMap P R ISKSubtype operEqRegime
 
@@ -156,10 +156,10 @@ def Bytecode_QuotientMapO : QuotientMapO (List Instruction) bytecodeObsRegime :=
 
 /--
 Encoding into the substrate respects the primary `operEqRegime`:
-observe is `toInvariantLayer` on the encoded term.
+observe is `toISKQuotient` on the encoded term.
 -/
 theorem dialect_encode_operEq {D : Dialect} (x : D.Object) :
-    operEqRegime.observe (D.encode x) = toInvariantLayer (D.encode x) :=
+    operEqRegime.observe (D.encode x) = toISKQuotient (D.encode x) :=
   rfl
 
 end ISAR

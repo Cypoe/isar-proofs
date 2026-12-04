@@ -1,6 +1,6 @@
 \chapter{Decoder Theory and the Reverse Rosetta Boundary}
 
-In this chapter, we explore the semantic boundaries of representation in formal systems. We analyze the distinction between closed computational systems—which factor through a view-independent invariant layer—and open, anchor-dependent systems.
+In this chapter, we explore the semantic boundaries of representation in formal systems. We analyze the distinction between closed computational systems—which admit exact quotient descriptions of their operational behavior—and open, anchor-dependent systems.
 
 \section{Operational Closure vs. Environmental Anchor-Dependence}
 
@@ -27,7 +27,7 @@ For any transition system $TS$ and closed subsystem $C$, any state reachable fro
 $$\forall (s_1, s_2 : \text{State}), C(s_1) \to \text{Reachable}(TS, s_1, s_2) \to C(s_2)$$
 \end{theorem}
 
-Operational closure forms the basis for reconstructibility. In a closed system (such as lambda calculus, SKI combinators, and set-theoretic semantics), the transition dynamics can be fully projected onto the $\text{InvariantLayer}$ quotient, allowing the decoder to reconstruct semantics at any point without loss of meaning.
+Operational closure forms the basis for reconstructibility. In a closed system (such as lambda calculus, SKI combinators, and set-theoretic semantics), transition dynamics can be projected onto an operational quotient such as $\text{ISKQuotient}$ when that chart is the chosen realization medium, allowing a decoder to reconstruct chart-visible semantics without loss at that level of observation.
 
 In contrast, open systems depend on external parameters:
 
@@ -51,18 +51,19 @@ The **Reverse Rosetta** principle represents the boundary of what can be decoded
 
 For closed systems (like lambda calculus or hereditarily finite sets), we can reconstruct their semantics from the operational quotient layer because their reductions are self-contained. For open systems (such as natural languages, undeciphered scripts like Linear A, or APIs with external state), the characters and syntax do not suffice for decoding because the meaning is tied to external cultural or environmental anchors.
 
-\section{Formal Distinction between Invariant Layer and Decoders}
+\section{Formal Distinction between Quotient Layers and Decoders}
 
-The distinction between the **Invariant Layer** and the **Decoder** is formalized through three distinct mechanisms:
+The distinction between a quotient layer and a decoder is formalized through three distinct mechanisms:
 
 \subsection{Category-Theoretic Terminality}
-As proved in Theorem 9, the quotient $\text{InvariantLayer}$ is the terminal object in the category of semantic kernels. Any other admissible computational view is guaranteed to factor uniquely through it via a unique morphism:
+As proved in Theorem 9, the quotient $\text{ISKQuotient}$ is terminal in the legacy category of semantic kernels built around the ISK coordinate chart. Within that chart category, admissible computational views factor uniquely through it via a unique morphism:
 $$h : K \to \text{ISAR\_Kernel}$$
+This is a chart-terminal fact, distinct from the representation-free invariant-layer interface of an exact \texttt{GArrowFlow} quotient.
 
 \subsection{Geometrical Gauge Invariance}
-As formalized in the matrix representation of carriers, the decoder corresponds to a coordinate system (or basis choice), while the Invariant Layer represents the coordinate-free operator. Two matrix representations are isomorphic under basis conjugation:
+As formalized in the matrix representation of carriers, the decoder corresponds to a coordinate system (or basis choice), while the quotient layer represents the operator at the chosen level of observational equality. Two matrix representations are isomorphic under basis conjugation:
 $$P \cdot K_1 \cdot P^{-1} = K_2$$
 proving that representation details are gauge-dependent shadows.
 
 \subsection{Empirical Decoupling}
-The type $\text{InvariantLayer}$ remains static, yet we implement entirely separate decoders for set membership, lambda terms, and stack-machine bytecodes. These map disjoint syntactic types into the same quotient, proving that the invariant layer holds the view-independent semantics while representation remains strictly delegated to the decoder.
+The type $\text{ISKQuotient}$ remains static, yet we implement entirely separate decoders for set membership, lambda terms, and stack-machine bytecodes. These map disjoint syntactic types into the same ISK chart quotient, proving that representation is strictly delegated to decoders at that level of observation. They do not by themselves prove chart-independent representation-freeness.

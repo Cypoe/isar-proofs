@@ -64,7 +64,7 @@ theorem iota_decode_raw_iota_encode (t : IotaTerm) : iota_decode_raw (iota_encod
 /--
 Observational equivalence on iota terms via substrate OperEq of encodings.
 Unlike TRS, `iota_encode ∘ iota_decode_raw` is **not** id on all `ISKSubtype`
-(ι is a proper sublanguage), so a syntactic decode `InvariantLayer → IotaTerm`
+(ι is a proper sublanguage), so a syntactic decode `ISKQuotient → IotaTerm`
 cannot be lifted without a false “NF stays in ι-image” claim.
 -/
 def iota_obs_eq (t1 t2 : IotaTerm) : Prop :=
@@ -78,19 +78,19 @@ theorem iota_obs_equiv : Equivalence iota_obs_eq where
 /--
 `Iota_Dialect` observations are substrate classes (not raw `IotaTerm`).
 This keeps the dialect axiom-free and computable: decoding is the
-identity on `InvariantLayer`, and `preserves` is definitional. Syntactic
+identity on `ISKQuotient`, and `preserves` is definitional. Syntactic
 round-trip lives in `iota_decode_raw_iota_encode`.
 -/
 def Iota_Dialect : Dialect where
   Object := IotaTerm
-  Obs := InvariantLayer
+  Obs := ISKQuotient
   ObsEq := (· = ·)
   is_equiv := {
     refl := fun _ => rfl
     symm := fun h => h.symm
     trans := fun h1 h2 => h1.trans h2
   }
-  eval := fun x => toInvariantLayer (iota_encode x)
+  eval := fun x => toISKQuotient (iota_encode x)
   encode := iota_encode
   decode := id
   preserves := fun _ => rfl

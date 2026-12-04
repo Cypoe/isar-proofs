@@ -1,4 +1,4 @@
-import ISAR.InvariantLayer
+import ISAR.ISKQuotient
 
 namespace ISAR
 
@@ -10,7 +10,7 @@ For a given dialect, we have:
 3. `ObsEq`: The observational equivalence relation on observations.
 4. `eval`: The dialect's evaluation function.
 5. `encode`: A compiler/encoder mapping dialect objects to substrate terms (`ISKSubtype`).
-6. `decode`: A decoder mapping substrate quotient classes (`InvariantLayer`) to observations.
+6. `decode`: A decoder mapping substrate quotient classes (`ISKQuotient`) to observations.
 7. `preserves`: The main coherence/preservation law, showing that decoding the quotient class
    of an encoded object is observationally equivalent to evaluating the object in the dialect.
 -/
@@ -21,7 +21,7 @@ structure Dialect where
   is_equiv : Equivalence ObsEq
   eval : Object → Obs
   encode : Object → ISKSubtype
-  decode : InvariantLayer → Obs
+  decode : ISKQuotient → Obs
   preserves : ∀ (x : Object), ObsEq (decode (Quotient.mk operEqSetoid (encode x))) (eval x)
 
 /-- The equivalence relation setoid on a Dialect's observations. -/

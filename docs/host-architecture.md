@@ -169,7 +169,7 @@ Lean-`JonesOptimal` wird bei der nächsten Berührung von `Futamura.lean` in eig
 ```mermaid
 flowchart TB
   subgraph Meta["Meta: obligations, not hot path"]
-    IL["InvariantLayer / OperEq"]
+    IL["ISKQuotient / OperEq"]
     QMO["QuotientMapO.preserves"]
     PE["PESetup / Futamura"]
     ISB["IStepBasis"]

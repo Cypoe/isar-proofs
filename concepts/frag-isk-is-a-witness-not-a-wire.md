@@ -175,3 +175,28 @@ inhabitant (`DegenerateNet` landing in the same observational
 convergence shape) is what makes representation-freeness a fact.
 Named conjectures, no sorry: the observational category laws and
 `SKK ~ctx I` are η-like facts in CIU/fundamental-lemma territory.
+
+Stage (b.6) — the demotion is executed; the wall was information
+(frag 0072). The forward-simulation program hit its wall in the
+wire-list rewrite engine: proving `DegenerateNet → ObsLayer` required
+accumulator-simulation locality for `rewire.go`/`resolveEnd` — an
+implementation artifact of one concrete R-machine, irrelevant to
+representation-freeness, and aimed at a target (`ObsLayer`, untyped
+single-exit λ-convergence) that cannot even express `tor` exits or
+`#label` loops. Stopped, not grinded. The realization that reorganized
+everything: the representation-free invariant layer was not a
+construction project but a naming project — `GArrowFlow.quot` already
+WAS the machinery (homs modulo `HomEq`, operations descending,
+factorization universality, functoriality in realizations). The tree
+now has the honest cut: `GArrowFlowCore` (zero imports — the I+S+A
+wiring structure and its quotient universal property, no carrier),
+`GArrowInvariant` (`GArrowFlow.InvariantLayer` — the invariant layer is
+the exact hom-quotient of a chart; representation-freeness lives in
+the universal property, not in a privileged type), and `ISKQuotient`
+(the file formerly known as `InvariantLayer.lean` — the SKI coordinate
+chart, honestly named, all confluence machinery intact as theorems
+about that chart). No compatibility alias: the bare name no longer
+means SKI anywhere in the tree. The wire-list congruence framework
+(NetCongruence, frag 0071) stays green but parked — iso extension and
+redex scheduling proved, the accumulator simulation correctly
+identified as the crux and correctly abandoned as a means to this end.

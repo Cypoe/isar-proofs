@@ -1,4 +1,4 @@
-import ISAR.InvariantLayer
+import ISAR.ISKQuotient
 import ISAR.LambdaFragment
 
 namespace ISAR
@@ -286,7 +286,7 @@ theorem denot_factors (t u : ISKSubtype) (h : OperEq t u) :
       exact Quotient.sound heq
 
 /-- The final semantic map from Invariant Layer quotient classes into extensional tensors. -/
-noncomputable def InvariantLayer.toExtTensor : InvariantLayer → ExtTensor :=
+noncomputable def ISKQuotient.toExtTensor : ISKQuotient → ExtTensor :=
   Quotient.lift (fun t => denot_ext t.val) (by
     intro t u h
     exact denot_factors t u h

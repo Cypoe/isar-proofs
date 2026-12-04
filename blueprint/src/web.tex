@@ -30,7 +30,7 @@
 \maketitle
 
 \begin{abstract}
-ISAR is a minimal combinatory substrate whose operational quotient --- the \textbf{Invariant Layer} --- is provably the terminal object in the category of closed computational dialects. We formally establish that lambda calculus, term rewriting systems, stack VM bytecode, hereditarily finite sets, and linear interaction nets all admit unique structure-preserving morphisms into this quotient. The factorization pattern $\text{Encoder} \to \text{Kernel} \to \text{Quotient} \to \text{Decoder}$ is machine-verified in Lean~4: different formalisms are precisely the decoders over the same invariant algebraic structure.
+ISAR is a minimal combinatory substrate with an operational quotient, \textbf{ISKQuotient}, that is terminal in the legacy category of kernels built around the ISK coordinate chart. We formally establish that lambda calculus, term rewriting systems, stack VM bytecode, hereditarily finite sets, and linear interaction nets admit structure-preserving morphisms into that chart quotient. The factorization pattern $\text{Encoder} \to \text{Kernel} \to \text{Quotient} \to \text{Decoder}$ is machine-verified in Lean~4. The newer representation-free invariant-layer interface is the exact hom-quotient of a \texttt{GArrowFlow}; \textbf{ISKQuotient} is one coordinate chart, not that interface itself.
 \end{abstract}
 
 \input{content.tex}

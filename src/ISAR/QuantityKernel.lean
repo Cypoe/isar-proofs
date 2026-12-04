@@ -193,7 +193,7 @@ noncomputable def view_of (t : ISKSubtype) : Quantity :=
 
 /-- Mapping from Quantity back to substrate. -/
 noncomputable def decode (q : Quantity) : ISKSubtype :=
-  InvariantLayer.canonical_rep (natToLayer (quantityToNat q))
+  ISKQuotient.canonical_rep (natToLayer (quantityToNat q))
 
 /-- Equivalence on Quantity is standard equality. -/
 theorem quantity_eq_equivalence : Equivalence (fun (x y : Quantity) => x = y) where
@@ -214,7 +214,7 @@ theorem decode_view (t : ISKSubtype) : OperEq (decode (view_of t)) t := by
 
 theorem view_eq_decode (q : Quantity) : view_of (decode q) = q := by
   dsimp [view_of, decode]
-  have h_sound : Quotient.mk operEqSetoid (InvariantLayer.canonical_rep (natToLayer (quantityToNat q))) =
+  have h_sound : Quotient.mk operEqSetoid (ISKQuotient.canonical_rep (natToLayer (quantityToNat q))) =
                  natToLayer (quantityToNat q) := by
     exact canonical_rep_sound _
   rw [h_sound]
@@ -242,13 +242,13 @@ noncomputable abbrev QuantityKernel : Kernel ISKSubtype operEqRegime where
    ========================================================= -/
 
 /-- Stable addition on the Invariant Layer quotient class. -/
-noncomputable def InvariantLayer.add (q1 q2 : InvariantLayer) : InvariantLayer :=
+noncomputable def ISKQuotient.add (q1 q2 : ISKQuotient) : ISKQuotient :=
   natToLayer (layerToNat q1 + layerToNat q2)
 
-/-- Theorem proving that InvariantLayer.add is a stable invariant preserving arithmetic addition. -/
-theorem quantity_addition_invariant (q1 q2 : InvariantLayer) :
-    layerToNat (InvariantLayer.add q1 q2) = layerToNat q1 + layerToNat q2 := by
-  unfold InvariantLayer.add
+/-- Theorem proving that ISKQuotient.add is a stable invariant preserving arithmetic addition. -/
+theorem quantity_addition_invariant (q1 q2 : ISKQuotient) :
+    layerToNat (ISKQuotient.add q1 q2) = layerToNat q1 + layerToNat q2 := by
+  unfold ISKQuotient.add
   rw [natToLayer_inverse]
 
 end ISAR

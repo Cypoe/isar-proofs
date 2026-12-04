@@ -212,13 +212,13 @@ structure AdmissibleKernel extends Kernel ISKSubtype operEqRegime where
 /--
 Lift a carrier decode into the OperEq quotient. AC-free: uses `decode_eq` only.
 -/
-def decode_to_InvariantLayer {C : Type} (decode : C → ISKSubtype)
+def decode_to_ISKQuotient {C : Type} (decode : C → ISKSubtype)
     (step : C → C → Prop)
     (confluent : ∀ (s s1 s2 : C), Relation.ReflTransGen step s s1 → Relation.ReflTransGen step s s2 →
       ∃ s3, Relation.ReflTransGen step s1 s3 ∧ Relation.ReflTransGen step s2 s3)
     (decode_eq : ∀ (c1 c2 : C), OperationalEq step c1 c2 → OperEq (decode c1) (decode c2))
-    (q : Quotient (operSetoid step confluent)) : InvariantLayer :=
-  Quotient.lift (fun c => toInvariantLayer (decode c))
+    (q : Quotient (operSetoid step confluent)) : ISKQuotient :=
+  Quotient.lift (fun c => toISKQuotient (decode c))
     (fun c1 c2 h => Quotient.sound (decode_eq c1 c2 h)) q
 
 /--
@@ -227,7 +227,7 @@ Constructs a category-theoretic AdmissibleKernel from the recurrence quotient sp
 given a sound and coherent projection/embedding mapping to ISKSubtype.
 
 Decode no longer uses `Quotient.out` on the carrier quotient. It lifts `decode` into
-`InvariantLayer` (AC-free), then selects an ISK representative via `canonical_rep`
+`ISKQuotient` (AC-free), then selects an ISK representative via `canonical_rep`
 (NF choice; still noncomputable in general, but given by `cd`/`Classical.choose` on
 the OperEq side — see `CanonicalRepresentative.lean` for the explicit `cd_loop_fuel` path).
 -/
@@ -249,8 +249,8 @@ noncomputable def recurrence_to_Kernel (C : AdmCarrier) (step : C.Carrier → C.
     (fun c1 c2 d1 d2 h1 h2 => by
       apply Quotient.sound (s := operSetoid step confluent)
       exact O_compat c1 c2 d1 d2 h1 h2)
-  let layer (q : Q) : InvariantLayer :=
-    decode_to_InvariantLayer decode step confluent decode_eq q
+  let layer (q : Q) : ISKQuotient :=
+    decode_to_ISKQuotient decode step confluent decode_eq q
   let R_pred (q1 q2 : Q) : Prop := recurrence_R step confluent q1 q2
   {
     toKernel := {
@@ -264,23 +264,23 @@ noncomputable def recurrence_to_Kernel (C : AdmCarrier) (step : C.Carrier → C.
       }
       sound t u h := Quotient.sound (s := operSetoid step confluent)
         (sound t u ((operEqRegime_sim_iff _ _).mp h))
-      decode q := InvariantLayer.canonical_rep (layer q)
+      decode q := ISKQuotient.canonical_rep (layer q)
       decode_view t := (operEqRegime_sim_iff _ _).mpr (by
-        change OperEq (InvariantLayer.canonical_rep (toInvariantLayer (decode (view_of t)))) t
+        change OperEq (ISKQuotient.canonical_rep (toISKQuotient (decode (view_of t)))) t
         have h_rep := canonical_rep_eq (decode (view_of t))
         exact OperEq.trans h_rep (decode_view t))
       view_eq_decode q := by
         refine Quotient.inductionOn q (fun c => ?_)
         change Quotient.mk (operSetoid step confluent) (view_of
-            (InvariantLayer.canonical_rep (toInvariantLayer (decode c)))) =
+            (ISKQuotient.canonical_rep (toISKQuotient (decode c)))) =
           Quotient.mk (operSetoid step confluent) c
         have h_rep := canonical_rep_eq (decode c)
         have h_view := view_eq_decode c
-        have h_snd : OperationalEq step (view_of (InvariantLayer.canonical_rep (toInvariantLayer (decode c))))
+        have h_snd : OperationalEq step (view_of (ISKQuotient.canonical_rep (toISKQuotient (decode c))))
             (view_of (decode c)) :=
           sound _ _ h_rep
         have h_join : OperationalEq step
-            (view_of (InvariantLayer.canonical_rep (toInvariantLayer (decode c)))) c :=
+            (view_of (ISKQuotient.canonical_rep (toISKQuotient (decode c)))) c :=
           oper_eq_trans step confluent h_snd h_view
         exact Quotient.sound (s := operSetoid step confluent) h_join
       decode_eq q1 q2 h := by

@@ -1,4 +1,4 @@
-import ISAR.InvariantLayer
+import ISAR.ISKQuotient
 
 open Relation
 

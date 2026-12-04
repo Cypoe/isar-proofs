@@ -128,8 +128,8 @@ $$\text{denot} : \text{ITerm} \to \text{TensorSpace}$$
 \uses{ISAR.denot}
 One-step reduction in the symbolic calculus maps to extensional equivalence of denotations:
 $$\forall t, u, \quad t \to_I u \implies \text{denot } t \approx_{\text{ext}} \text{denot } u$$
-Thus, the denotational mapping factors uniquely through the Invariant Layer quotient:
-$$\text{InvariantLayer.toExtTensor} : \text{InvariantLayer} \to \text{ExtTensor}$$
+Thus, the denotational mapping factors uniquely through the ISK operational quotient:
+$$\text{ISKQuotient.toExtTensor} : \text{ISKQuotient} \to \text{ExtTensor}$$
 \end{theorem}
 
 \subsection{Sparse Matrix Operator Composition}

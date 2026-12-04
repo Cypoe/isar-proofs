@@ -14,7 +14,7 @@ structure ObservationalIsomorphism (D1 D2 : Dialect) where
   g_congr : ∀ (o1 o2 : D2.Obs), D2.ObsEq o1 o2 → D1.ObsEq (g o1) (g o2)
   f_g_inverse : ∀ (o : D2.Obs), D2.ObsEq (f (g o)) o
   g_f_inverse : ∀ (o : D1.Obs), D1.ObsEq (g (f o)) o
-  commute : ∀ (q : InvariantLayer), D2.ObsEq (f (D1.decode q)) (D2.decode q)
+  commute : ∀ (q : ISKQuotient), D2.ObsEq (f (D1.decode q)) (D2.decode q)
 
 /--
 No Preferred Syntax Theorem:
@@ -22,7 +22,7 @@ If two dialects are observationally isomorphic, then for any state in the invari
 their decoded observations are isomorphic. Thus, neither syntax is ontologically privileged; they are
 just different representations of the same underlying substrate state.
 -/
-theorem no_preferred_syntax (D1 D2 : Dialect) (iso : ObservationalIsomorphism D1 D2) (q : InvariantLayer) :
+theorem no_preferred_syntax (D1 D2 : Dialect) (iso : ObservationalIsomorphism D1 D2) (q : ISKQuotient) :
     D2.ObsEq (iso.f (D1.decode q)) (D2.decode q) := by
   exact iso.commute q
 

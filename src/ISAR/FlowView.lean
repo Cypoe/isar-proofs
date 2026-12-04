@@ -1167,7 +1167,7 @@ abbrev FlowObs := TTermObs
 
 /-- Substrate-level decode for the flow dialect: canonical tree of the
 class. -/
-def flow_decode (q : InvariantLayer) : FlowObs := trs_decode q
+def flow_decode (q : ISKQuotient) : FlowObs := trs_decode q
 
 /-- `Flow_Dialect : Dialect` — a Koru program view into `TTerm`. -/
 def Flow_Dialect : Dialect where

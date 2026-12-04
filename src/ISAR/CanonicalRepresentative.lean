@@ -1,4 +1,4 @@
-import ISAR.InvariantLayer
+import ISAR.ISKQuotient
 
 namespace ISAR
 
@@ -88,7 +88,7 @@ theorem nf_of_term_OperEq_of_HasNF (t : ISKSubtype) (ht : HasNF t) :
   nf_of_term_OperEq t
 
 theorem canonical_rep_eq_of_HasNF (t : ISKSubtype) (ht : HasNF t) :
-    OperEq (InvariantLayer.canonical_rep (Quotient.mk operEqSetoid t)) t := by
+    OperEq (ISKQuotient.canonical_rep (Quotient.mk operEqSetoid t)) t := by
   change OperEq (nf_of_term t) t
   exact nf_of_term_OperEq_of_HasNF t ht
 
@@ -97,7 +97,7 @@ theorem HasNF_of_LinearIKTerm (t : ISKSubtype) (ht : LinearIKTerm t.val) : HasNF
   ⟨canonical_nf t ht, IRed_canonical_nf t ht, canonical_nf_normal t ht⟩
 
 theorem canonical_rep_eq_of_LinearIKTerm (t : ISKSubtype) (ht : LinearIKTerm t.val) :
-    OperEq (InvariantLayer.canonical_rep (Quotient.mk operEqSetoid t)) t :=
+    OperEq (ISKQuotient.canonical_rep (Quotient.mk operEqSetoid t)) t :=
   canonical_rep_eq_of_HasNF t (HasNF_of_LinearIKTerm t ht)
 
 /-- Fuelled section on concrete terms (fully computable; no quotient out). -/
@@ -115,14 +115,14 @@ Proved once `nf_of_term` uses NF when available and a class representative via
 explicit section on the linear fragment remains `canonical_nf` / `cd_loop_fuel`.
 -/
 theorem canonical_rep_eq (t : ISKSubtype) :
-    OperEq (InvariantLayer.canonical_rep (Quotient.mk operEqSetoid t)) t := by
+    OperEq (ISKQuotient.canonical_rep (Quotient.mk operEqSetoid t)) t := by
   change OperEq (nf_of_term t) t
   exact nf_of_term_OperEq t
 
-theorem canonical_rep_sound (q : InvariantLayer) :
-    Quotient.mk operEqSetoid (InvariantLayer.canonical_rep q) = q := by
+theorem canonical_rep_sound (q : ISKQuotient) :
+    Quotient.mk operEqSetoid (ISKQuotient.canonical_rep q) = q := by
   induction q using Quotient.ind with | _ t =>
-    dsimp [InvariantLayer.canonical_rep]
+    dsimp [ISKQuotient.canonical_rep]
     exact Quotient.sound (canonical_rep_eq t)
 
 /-! ### Finite `cd` as a unique section — and the ¬SN obstruction

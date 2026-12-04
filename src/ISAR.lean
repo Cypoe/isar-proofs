@@ -1,5 +1,5 @@
 import ISAR.Kernel
-import ISAR.InvariantLayer
+import ISAR.ISKQuotient
 import ISAR.CanonicalRepresentative
 import ISAR.LambdaFragment
 import ISAR.TensorSemantics
@@ -11,6 +11,7 @@ import ISAR.ZFCInterpretation
 import ISAR.DialectKernel
 import ISAR.ObservationRegime
 import ISAR.InteractionNet
+import ISAR.NetCongruence
 import ISAR.LambdaNet
 import ISAR.CoGen
 import ISAR.FASMView
@@ -21,7 +22,9 @@ import ISAR.BytecodeView
 import ISAR.IotaView
 import ISAR.FlowView
 import ISAR.FlowDialect
+import ISAR.GArrowFlowCore
 import ISAR.GArrowFlow
+import ISAR.GArrowInvariant
 import ISAR.GArrowISK
 import ISAR.ExtLayer
 import ISAR.ObsLayer

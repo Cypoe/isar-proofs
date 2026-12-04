@@ -1,5 +1,5 @@
 import ISAR.ISARBridge
-import ISAR.InvariantLayer
+import ISAR.ISKQuotient
 
 import Mathlib.Data.Matrix.Basic
 import Mathlib.Data.Real.Basic
@@ -190,7 +190,7 @@ axioms, they are existentially quantified as part of the configuration space (Ra
 matching the generalized universal approximation theorem (Option A, e.g., Leshno et al. 1993).
 
 To represent the continuous mapping uniquely, the parameter space is quotiented modulo
-observational (functional) equivalence, mirroring the discrete `InvariantLayer`.
+observational (functional) equivalence, mirroring the discrete `ISKQuotient`.
 
 **Axiom inventory** (all intentional — see ADR-003):
   ISAR_UAT, KernelAddressLimit, continuousRealizationLimit, kernelAddressEmbedding,
@@ -376,7 +376,7 @@ noncomputable def addressSetoid (d k : Nat) (σ : Activation) : Setoid (RawAddre
 /--
 `KernelAddress`: the address space defined as the quotient of RawAddress modulo
 observational/functional equivalence. This is the exact continuous counterpart to
-the discrete `InvariantLayer`.
+the discrete `ISKQuotient`.
 -/
 def KernelAddress (d k : Nat) (σ : Activation) : Type :=
   Quotient (addressSetoid d k σ)
@@ -413,10 +413,10 @@ theorem continuousRealization_injective (d k : Nat) (σ : Activation) (q₁ q₂
 **Conceptual Bridge to the Invariant Layer.**
 
 This equivalence formally states that the topological quotient `KernelAddress` uses
-the exact same mathematical construction as the discrete symbolic `InvariantLayer`.
+the exact same mathematical construction as the discrete symbolic `ISKQuotient`.
 Both are quotients of a raw representation space modulo operational/observational equivalence.
 -/
-def InvariantLayerContinuousBridge : InvariantLayer ≃ Quotient ISAR.operEqSetoid :=
+def ISKQuotientContinuousBridge : ISKQuotient ≃ Quotient ISAR.operEqSetoid :=
   Equiv.refl _
 
 /--

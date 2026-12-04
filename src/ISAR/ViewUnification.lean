@@ -470,7 +470,7 @@ noncomputable def confluence_SN_gives_AdmissibleDialect (D : ConfluentSNSystem) 
     is_equiv := OperEq_D_equiv D
     eval := id
     encode := fun o => encode_from_sig (D.causal_signature o)
-    decode := fun q => system_view_of D (InvariantLayer.canonical_rep q)
+    decode := fun q => system_view_of D (ISKQuotient.canonical_rep q)
     preserves := by
       intro x
       dsimp

@@ -1,6 +1,6 @@
 \chapter{Category-Theoretic Interface and Terminality}
 
-The ISAR kernel provides a category-theoretic interpretation of representation-free substrates and semantic views. We formalize this using the category of semantic kernels and morphisms, and prove that the canonical invariant quotient space is a terminal object in this category. This universal property of terminality establishes the mathematical foundation of view-independence.
+The ISAR kernel provides a category-theoretic interpretation of the ISK coordinate chart and its semantic views. We formalize this using the category of semantic kernels and morphisms, and prove that the canonical ISK kernel is terminal in this chart category. This universal property establishes view-independence relative to the ISK realization medium; it is distinct from the representation-free invariant-layer interface given by exact \texttt{GArrowFlow} quotients.
 
 \section{The Category of Semantic Kernels}
 
@@ -61,7 +61,7 @@ For any kernel $K$, the canonical homomorphism into $\text{ISAR\_Kernel}$ is def
 
 \section{Universal Factorization and Terminality}
 
-The uniqueness and terminality theorems are formalized and proved in \href{https://github.com/cypoe/isar-proofs/blob/master/src/ISAR/KernelCategory.lean}{\texttt{src/ISAR/KernelCategory.lean}}. We prove that the canonical representation-free kernel is terminal, meaning that any admissible view can be uniquely decoded into it.
+The uniqueness and terminality theorems are formalized and proved in \href{https://github.com/cypoe/isar-proofs/blob/master/src/ISAR/KernelCategory.lean}{\texttt{src/ISAR/KernelCategory.lean}}. We prove that the canonical ISK kernel is terminal, meaning that any admissible view in this chart category can be uniquely decoded into it.
 
 \begin{theorem}[Morphism Uniqueness]
 \lean{ISAR.morphism_uniqueness}
@@ -78,7 +78,7 @@ $$\exists! [f] \in \text{KernelHom } K\ \text{ISAR\_Kernel} / \sim_{op}$$
 Thus, $\text{ISAR\_Kernel}$ is a terminal object in the category $\mathcal{K}$ of semantic kernels.
 \end{theorem}
 
-This category-theoretic result is not a naming convention: it is an algebraic theorem stating that the Invariant Layer is the unique (up to isomorphism) cofinal quotient that retains only the information visible to observational equivalence. Any other view is mathematically guaranteed to factor uniquely through it, separating the dialect-specific representation from the coordinate-free invariant semantics.
+This category-theoretic result is not a naming convention: it is an algebraic theorem stating that the ISK operational quotient is the unique (up to isomorphism) cofinal quotient in its kernel category, retaining only the information visible to that chart's observational equivalence. Any other admitted view in that category factors uniquely through it. The theorem separates dialect-specific representation from the ISK chart's quotient semantics, but it does not by itself construct the representation-free invariant layer of arbitrary wiring charts.
 
 \section{The Dialect Subsystem}
 

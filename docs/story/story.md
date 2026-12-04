@@ -38,7 +38,7 @@ Directly above the substrate is the **Invariant Layer** ($\Delta$):
   $$ I = C / \sim $$
   where $t_1 \sim t_2$ if and only if they share the same infinite continuation.
 * **Coinductive Nature**: The invariant layer $\Delta$ is the greatest fixed point of the observable equivalence relation — which is why it is coinductive rather than inductive, and why it cannot be constructed from below, only witnessed from above.
-* **Quotient Space**: Modulo operational equivalence (joinability under multi-step reduction in the symbolic calculus), symbolic terms are quotiented to form the type `InvariantLayer` in `InvariantLayer.lean`.
+* **Quotient Space**: Modulo operational equivalence (joinability under multi-step reduction in the symbolic calculus), symbolic terms are quotiented to form the type `ISKQuotient` in `ISKQuotient.lean`.
 * **Canonical Representatives**: We proved that for any term possessing a normal form, there exists a well-defined canonical representative in the quotient. This establishes that the invariant layer packages computation up to equivalence, independent of concrete evaluation paths.
 
 ---

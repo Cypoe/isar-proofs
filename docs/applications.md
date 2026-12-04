@@ -38,7 +38,7 @@ Physical properties and measurements should not be treated as ontological primit
 
 We prove the following algebraic properties:
 * **Covariance Propagation**: Adding and multiplying quantities propagates dimensional consistency and exact metric-epistemic covariance equations.
-* **Operational Stability**: We define a stable addition operator `InvariantLayer.add` on the operational quotient and prove that it preserves the arithmetic laws.
+* **Operational Stability**: We define a stable addition operator `ISKQuotient.add` on the operational quotient and prove that it preserves the arithmetic laws.
 * **Kernel Factoring**: We define `QuantityKernel : Kernel` and prove that the entire quantity space factors uniquely through the terminal `ISAR_Kernel`, demonstrating that physical arithmetic is a stable view of relational structure.
 
 ---

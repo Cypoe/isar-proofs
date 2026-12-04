@@ -49,9 +49,9 @@ Takahashi triangle, diamond, **`IRedBasis_confluence`**.
   Correction (2026-10): an earlier draft of this note called a real i-net
   formalization "research-scale" — too broad. Substantial groundwork exists:
   `LinearIKTerm`/`dupCount`/`cd_size_le_LinearIK`/`cd_size_lt_LinearIK`/
-  `LinearIKTerm_cd` (InvariantLayer.lean:386-630) formalize the linear
+  `LinearIKTerm_cd` (ISKQuotient.lean:405-624) formalize the linear
   fragment where sharing degenerates; `sufficient_fuel t := term_size t`
-  (InvariantLayer.lean:825) is a *proved* termination bound on it and
+  (ISKQuotient.lean:838) is a *proved* termination bound on it and
   `ComputableISAR_Kernel_Optimal` (KernelCategory.lean:63) packages it —
   the optimality result for the fragment where no dupβ fires. The Turner
   dialect (decision 004) emits dup/swap atoms via W/C bracket abstraction,

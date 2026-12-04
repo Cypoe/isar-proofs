@@ -1,4 +1,4 @@
-import ISAR.InvariantLayer
+import ISAR.ISKQuotient
 import ISAR.KernelCategory
 
 namespace ISAR
@@ -11,16 +11,16 @@ structure Dialect where
   is_equiv : Equivalence ObsEq
   eval : Object → Obs
   encode : Object → ISKSubtype
-  decode : InvariantLayer → Obs
+  decode : ISKQuotient → Obs
   preserves : ∀ (x : Object), ObsEq (decode (Quotient.mk operEqSetoid (encode x))) (eval x)
 
 -- 2. View Independence & No Preferred Syntax
 def DecodersEquivalent (D1 D2 : Dialect) : Prop :=
   ∃ R : D1.Obs → D2.Obs → Prop,
     (∀ (o1 o2 : D1.Obs) (o3 : D2.Obs), D1.ObsEq o1 o2 → R o1 o3 → R o2 o3) ∧
-    (∀ q : InvariantLayer, R (D1.decode q) (D2.decode q))
+    (∀ q : ISKQuotient, R (D1.decode q) (D2.decode q))
 
-theorem no_preferred_syntax (D1 D2 : Dialect) (h : DecodersEquivalent D1 D2) (q : InvariantLayer) :
+theorem no_preferred_syntax (D1 D2 : Dialect) (h : DecodersEquivalent D1 D2) (q : ISKQuotient) :
     ∃ R : D1.Obs → D2.Obs → Prop, R (D1.decode q) (D2.decode q) := by
   match h with
   | ⟨R, _, hq⟩ =>

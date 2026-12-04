@@ -52,9 +52,9 @@ $$x =_{ext} y \iff \text{ExtEq } x\ y$$
 
 \begin{definition}[HF Set Encoding]
 \lean{ISAR.HF_encode}
-\uses{HF, ISAR.InvariantLayer}
-Encodes HF sets into substrate invariant layers:
-$$\text{HF\_encode} : \text{HF} \to \text{InvariantLayer}$$
+\uses{HF, ISAR.ISKQuotient}
+Encodes HF sets into the substrate's ISK chart quotient:
+$$\text{HF\_encode} : \text{HF} \to \text{ISKQuotient}$$
 \end{definition}
 
 \begin{theorem}[HF Encoding Correctness]
@@ -79,7 +79,7 @@ The HF set kernel factors uniquely through \texttt{ISAR\_Kernel}:
 $$\forall f : \text{KernelHom HF\_Kernel ISAR\_Kernel}, \quad f(c) \sim_{op} \text{encode\_raw } c$$
 This faithful factorization proves that the ZFC HF set fragment faithfully interprets into the ISAR substrate, satisfying empty set, pairing, and union axioms.
 
-Syntactically distinct terms representing the same set (e.g., $\{a, b\}$ and $\{b, a\}$) project to the exact same element in the `InvariantLayer` quotient, demonstrating extensional equivalence.
+Syntactically distinct terms representing the same set (e.g., $\{a, b\}$ and $\{b, a\}$) project to the exact same element in the `ISKQuotient` quotient, demonstrating extensional equivalence.
 \end{theorem}
 
 \section{Term Rewriting, Bytecode, and Iota Views}

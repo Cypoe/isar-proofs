@@ -4,7 +4,7 @@ Phase 4: Principled CoGen / Realize under ObservationRegime O + MachineContext c
 choose → LoaderPlan → emit → HostPiece (catalog).
 IdentityRealize (graph) and FasmRealize (family=fasm, qm=fasm_map) — reduce still graph.lo.
 
-Bootstrap = truthful representation for this machine, never InvariantLayer "IT".
+Bootstrap = truthful representation for this machine, never ISKQuotient "IT".
 A native PE loader (seed/seed.py) is the first family=cpu backend; fasmg is
 used by the seed only as a byte oracle, never to assemble/link the product.
 """

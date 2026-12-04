@@ -21,7 +21,7 @@ $$
 where:
 * $E_D$: Encoder mapping the dialect objects into the substrate $X$ (the SKI-representable fragment `ISKSubtype`).
 * $U^*$: The evaluation kernel (multi-step reduction `IRed`).
-* $\Pi$: The quotient projection onto canonical representatives (`InvariantLayer`).
+* $\Pi$: The quotient projection onto canonical representatives (`ISKQuotient`).
 * $D_D$: Decoder mapping quotient-normalized states back to dialect observations.
 
 Under this view, there are no primitive terms, rules, sets, or programs at the base layer—only tensor state, context, contraction, and quotient. Syntax appears only under decoding.
@@ -36,7 +36,7 @@ To ensure conceptual precision, we establish the following standardized vocabula
 | :--- | :--- | :--- |
 | **Substrate** | The representation-free ontological base layer. | `ISKSubtype` (pure SKI fragment of `ITerm`). |
 | **View (Dialect)** | A representation system that reads observables from the substrate. | `Dialect` interface (`Object`, `Obs`, `ObsEq`, `encode`, `decode`). |
-| **Quotient Class** | The invariant equivalence class under operational dynamics. | `InvariantLayer` (`Quotient operEqSetoid`). |
+| **Quotient Class** | The invariant equivalence class under operational dynamics. | `ISKQuotient` (`Quotient operEqSetoid`). |
 | **Syntax Tree** | A representation-specific encoding detail. | Emerges only under a dialect's `decode` mapping. |
 | **Operational Closure** | Systems whose behavior is entirely self-contained. | Decodable without external reference. |
 | **Referential Openness** | Systems whose transitions depend on external contexts. | Semantically opaque without a grounding anchor. |
@@ -55,7 +55,7 @@ We exhibit the same universal commuting diagram across four distinct domains, pr
    |                                      |
 eval_λ                                  Kernel + Quotient
    v                                      v
-λ-NF (v) <----------decode----------- InvariantLayer [T]
+λ-NF (v) <----------decode----------- ISKQuotient [T]
 ```
 Verified in `LambdaFragment.lean`, the lambda calculus is a structured view where the decoder recovers beta-normal forms, showing that operational lambda reduction is preserved under substrate quotient normalization.
 
@@ -65,7 +65,7 @@ HF Set (s) ---------encode----------> ISKSubtype (T)
    |                                      |
 Set ops                                 Kernel + Quotient
    v                                      v
-Set result <--------decode----------- InvariantLayer [T]
+Set result <--------decode----------- ISKQuotient [T]
 ```
 Verified in `HFSetSemantics.lean` and `ZFCInterpretation.lean`, set-theoretic membership and extensionality are shown to factor through the `HF_Kernel`, which maps set trees to Ackermann numbers and then to the invariant layer.
 
@@ -75,7 +75,7 @@ TTerm (t) ----------encode----------> ISKSubtype (T)
    |                                      |
 Reduction                               Kernel + Quotient
    v                                      v
-TTerm NF <----------decode----------- InvariantLayer [T]
+TTerm NF <----------decode----------- ISKQuotient [T]
 ```
 Verified in [TRSView.lean](https://github.com/Cypoe/ISAR-proofs/blob/master/src/ISAR/TRSView.lean), symbolic rewrite terms of the pure SKI combinators are constructively compiled into `ISKSubtype`, showing that decompilation over the inductive proof `ISKTerm` is the exact inverse.
 
@@ -85,7 +85,7 @@ Bytecode (p) -------encode----------> ISKSubtype (T)
    |                                      |
 VM Execution                            Kernel + Quotient
    v                                      v
-Final Stack <-------decode----------- InvariantLayer [T]
+Final Stack <-------decode----------- ISKQuotient [T]
 ```
 Verified in [BytecodeView.lean](https://github.com/Cypoe/ISAR-proofs/blob/master/src/ISAR/BytecodeView.lean), post-fix stack instructions (like `push_I`, `push_K`, `push_S`, `app`) compile to `TTerm` and then the substrate, showing that execution and compilation are inverse views.
 

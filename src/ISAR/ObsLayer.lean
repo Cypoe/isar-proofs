@@ -7,7 +7,7 @@ namespace ISAR
 /-!
 # The observational (contextual) invariant layer
 
-`InvariantLayer` quotients by operational joinability; `ExtLayer` quotients by
+`ISKQuotient` quotients by operational joinability; `ExtLayer` quotients by
 one-level applicative agreement — and `no_extLayer_raw_application` proves that
 raw application cannot descend to it, because one argument-erasing use exposes
 depth-zero intensional difference (`K (S K K)` versus `K I`).  This file forms
@@ -229,12 +229,12 @@ theorem operEq_to_ctxEq {t u : ISKSubtype} (h : OperEq t u) : CtxEq t u := by
 
 /-- The canonical collapse of the intensional invariant layer onto the
 observational layer. -/
-def obsCollapse : InvariantLayer → ObsLayer :=
+def obsCollapse : ISKQuotient → ObsLayer :=
   Quotient.lift toObsLayer (fun _ _ h => Quotient.sound (operEq_to_ctxEq h))
 
 /-- The collapse commutes definitionally with both canonical projections. -/
-theorem obsCollapse_toInvariantLayer (t : ISKSubtype) :
-    obsCollapse (toInvariantLayer t) = toObsLayer t :=
+theorem obsCollapse_toISKQuotient (t : ISKSubtype) :
+    obsCollapse (toISKQuotient t) = toObsLayer t :=
   rfl
 
 /-- Every observational class is the collapse of its operational class. -/
@@ -242,6 +242,6 @@ theorem obsCollapse_surjective : Function.Surjective obsCollapse := by
   intro q
   induction q using Quotient.ind with
   | _ t =>
-      exact ⟨toInvariantLayer t, rfl⟩
+      exact ⟨toISKQuotient t, rfl⟩
 
 end ISAR

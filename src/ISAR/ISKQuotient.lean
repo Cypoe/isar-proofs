@@ -1,5 +1,18 @@
 import ISAR.Kernel
 
+/-!
+# ISKQuotient — the operational quotient of the ISK coordinate chart
+
+This file defines the quotient induced by operational joinability on the pure
+ISK fragment.  It is one concrete R-chart among peers: a useful coordinate
+system for the fragment, but **not** the representation-free invariant layer.
+The representation-free interface is the exact `GArrowFlow` quotient assembled
+in `ISAR.GArrowInvariant`.
+
+All confluence, complete-development, normal-form, and representative machinery
+here remains chart-specific proof infrastructure about the ISK fragment.
+-/
+
 open Relation
 
 namespace ISAR
@@ -34,8 +47,8 @@ instance operEqSetoid : Setoid ISKSubtype where
     trans := OperEq.trans
   }
 
-/-- The Invariant Layer is defined as the operational equivalence quotient of the SKI fragment. -/
-def InvariantLayer : Type := Quotient ISAR.operEqSetoid
+/-- The ISK chart quotient: operational equivalence classes of pure fragment terms. -/
+def ISKQuotient : Type := Quotient ISAR.operEqSetoid
 
 /-- Application of raw fragment subtypes. -/
 def app_raw (t u : ISKSubtype) : ISKSubtype :=
@@ -48,15 +61,15 @@ theorem app_congruence (t1 t2 u1 u2 : ISKSubtype) (ht : OperEq t1 t2) (hu : Oper
   | ⟨v1, ht1, ht2⟩, ⟨v2, hu1, hu2⟩ =>
       exact ⟨ITerm.app v1 v2, ISAR.IRed_app ht1 hu1, ISAR.IRed_app ht2 hu2⟩
 
-/-- Application descends to a well-defined function on Invariant Layer quotient classes. -/
-def InvariantLayer.app (t u : InvariantLayer) : InvariantLayer :=
+/-- Application descends to a well-defined function on ISK quotient classes. -/
+def ISKQuotient.app (t u : ISKQuotient) : ISKQuotient :=
   Quotient.lift₂ (fun t u => Quotient.mk _ (app_raw t u)) (by
     intro t1 u1 t2 u2 ht hu
     exact Quotient.sound (app_congruence t1 t2 u1 u2 ht hu)
   ) t u
 
-/-- Canonical projection to the Invariant Layer. -/
-def toInvariantLayer (t : ISKSubtype) : InvariantLayer :=
+/-- Canonical projection to the ISK chart quotient. -/
+def toISKQuotient (t : ISKSubtype) : ISKQuotient :=
   Quotient.mk _ t
 
 def HasNF (t : ISKSubtype) : Prop :=
@@ -76,7 +89,7 @@ theorem HasNF_of_OperEq {t u : ISKSubtype} (h : OperEq t u) (ht : ISAR.HasNF t) 
 theorem OperEq_HasNF_eq {t u : ISKSubtype} (h : OperEq t u) : ISAR.HasNF t = ISAR.HasNF u :=
   propext ⟨HasNF_of_OperEq h, HasNF_of_OperEq (OperEq.symm h)⟩
 
-def InvariantLayer.HasNF (q : InvariantLayer) : Prop :=
+def ISKQuotient.HasNF (q : ISKQuotient) : Prop :=
   Quotient.lift ISAR.HasNF (by
     intro t u h
     exact OperEq_HasNF_eq h
@@ -292,8 +305,8 @@ theorem OperEq_cd_loop_fuel (fuel : Nat) (t : ISKSubtype) :
         exact OperEq.trans ih_inst h_eq }
 
 theorem cd_loop_fuel_quotient_eq (fuel : Nat) (t : ISKSubtype) :
-    toInvariantLayer (cd_loop_fuel fuel t) = toInvariantLayer t := by
-  unfold toInvariantLayer
+    toISKQuotient (cd_loop_fuel fuel t) = toISKQuotient t := by
+  unfold toISKQuotient
   exact Quotient.sound (OperEq_cd_loop_fuel fuel t)
 
 partial def cd_loop (t : ISKSubtype) : ISKSubtype :=
@@ -377,7 +390,7 @@ theorem nf_of_term_OperEq (t : ISKSubtype) : OperEq (nf_of_term t) t := by
       Classical.choose_spec (Quotient.exists_rep (Quotient.mk operEqSetoid t))
     exact Quotient.exact (s := operEqSetoid) hmk }
 
-noncomputable def InvariantLayer.canonical_rep (q : InvariantLayer) : ISKSubtype :=
+noncomputable def ISKQuotient.canonical_rep (q : ISKQuotient) : ISKSubtype :=
   Quotient.lift nf_of_term (by
     intro t u h
     exact unique_nf_of_OperEq h

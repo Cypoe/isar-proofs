@@ -1,11 +1,11 @@
 import ISAR.Kernel
-import ISAR.InvariantLayer
+import ISAR.ISKQuotient
 
 /-!
 # Eval — computable reduce surface
 
 `#eval` / `#guard` wrappers on the already-computable `cd` and `cd_loop_fuel`.
-Imports **only** Kernel + InvariantLayer (no holonomic weight).
+Imports **only** Kernel + ISKQuotient (no holonomic weight).
 
 Helpers make it easy to build `ISKSubtype` values without manual proofs.
 -/

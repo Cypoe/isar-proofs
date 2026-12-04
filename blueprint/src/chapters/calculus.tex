@@ -106,9 +106,9 @@ $$\text{derived\_s} \cdot x \cdot y \cdot z \twoheadrightarrow_{I_{basis}} (x \c
 The translation map \texttt{translate\_to\_basis} (which replaces $s_s$ with \texttt{derived\_s}) preserves reduction steps.
 \end{theorem}
 
-\section{The Invariant Layer}
+\section{The ISK Operational Quotient}
 
-The operational quotient and application congruence are formalized and proved in \href{https://github.com/cypoe/isar-proofs/blob/master/src/ISAR/InvariantLayer.lean}{\texttt{src/ISAR/InvariantLayer.lean}}. Using the uniqueness of normal forms, we define the quotient space representing behavioral equivalence classes of terms.
+The operational quotient and application congruence are formalized and proved in \href{https://github.com/cypoe/isar-proofs/blob/master/src/ISAR/ISKQuotient.lean}{\texttt{src/ISAR/ISKQuotient.lean}}. Using the uniqueness of normal forms, we define the quotient space representing behavioral equivalence classes of terms in the ISK coordinate chart. This chart quotient is not itself the representation-free invariant-layer interface.
 
 \begin{definition}[ISKSubtype]
 \lean{ISAR.ISKSubtype}
@@ -124,29 +124,29 @@ Two terms are operationally equivalent if they behave identically under reductio
 $$t \sim_{op} u \iff \text{OperEq } t\ u$$
 \end{definition}
 
-\begin{definition}[Invariant Layer]
-\lean{ISAR.InvariantLayer}
+\begin{definition}[ISK Quotient]
+\lean{ISAR.ISKQuotient}
 \uses{ISAR.OperEq}
 The quotient type of \texttt{ISKSubtype} modulo \texttt{OperEq}:
-$$\text{InvariantLayer} := \text{Quotient } (\text{operEqSetoid})$$
+$$\text{ISKQuotient} := \text{Quotient } (\text{operEqSetoid})$$
 \end{definition}
 
-\begin{definition}[Invariant Layer Application]
-\lean{ISAR.InvariantLayer.app}
-\uses{ISAR.InvariantLayer}
+\begin{definition}[ISK Quotient Application]
+\lean{ISAR.ISKQuotient.app}
+\uses{ISAR.ISKQuotient}
 The application operator lifted to the quotient space:
-$$\text{app} : \text{InvariantLayer} \to \text{InvariantLayer} \to \text{InvariantLayer}$$
+$$\text{app} : \text{ISKQuotient} \to \text{ISKQuotient} \to \text{ISKQuotient}$$
 \end{definition}
 
 \begin{definition}[Canonical Representative]
-\lean{ISAR.InvariantLayer.canonical_rep}
-\uses{ISAR.InvariantLayer}
+\lean{ISAR.ISKQuotient.canonical_rep}
+\uses{ISAR.ISKQuotient}
 A noncomputable function mapping each equivalence class to its canonical representative in \texttt{ISKSubtype}.
 \end{definition}
 
 \section{Linear Duplication and Computable Normalization}
 
-Local duplication counts, size-decrease properties of complete development, and fuel correctness are verified in \href{https://github.com/cypoe/isar-proofs/blob/master/src/ISAR/Kernel.lean}{\texttt{src/ISAR/Kernel.lean}} and \href{https://github.com/cypoe/isar-proofs/blob/master/src/ISAR/InvariantLayer.lean}{\texttt{src/ISAR/InvariantLayer.lean}}. We define the linear duplication fragment \texttt{LinearIKTerm} and its termination metrics, which share a direct isomorphism with linear interaction nets.
+Local duplication counts, size-decrease properties of complete development, and fuel correctness are verified in \href{https://github.com/cypoe/isar-proofs/blob/master/src/ISAR/Kernel.lean}{\texttt{src/ISAR/Kernel.lean}} and \href{https://github.com/cypoe/isar-proofs/blob/master/src/ISAR/ISKQuotient.lean}{\texttt{src/ISAR/ISKQuotient.lean}}. We define the linear duplication fragment \texttt{LinearIKTerm} and its termination metrics, which share a direct isomorphism with linear interaction nets.
 
 \begin{definition}[Linear Duplication]
 \lean{ISAR.dupCount}

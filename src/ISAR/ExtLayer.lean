@@ -5,7 +5,7 @@ namespace ISAR
 /-!
 # The extensional invariant layer
 
-`InvariantLayer` quotients closed SKI terms by operational joinability.  This
+`ISKQuotient` quotients closed SKI terms by operational joinability.  This
 file forms the strictly coarser quotient by applicative equivalence: two terms
 are identified when they agree on every closed argument.  Composition descends
 to this quotient, so the applicative category laws proved in `GArrowISK.lean`
@@ -135,12 +135,12 @@ theorem operEq_to_appEq {f g : ISKSubtype} (h : OperEq f g) : AppEq f g := by
 
 /-- The canonical collapse of the intensional invariant layer onto the
 extensional layer. -/
-def extCollapse : InvariantLayer → ExtLayer :=
+def extCollapse : ISKQuotient → ExtLayer :=
   Quotient.lift toExtLayer (fun _ _ h => Quotient.sound (operEq_to_appEq h))
 
 /-- The collapse commutes definitionally with both canonical projections. -/
-theorem extCollapse_toInvariantLayer (t : ISKSubtype) :
-    extCollapse (toInvariantLayer t) = toExtLayer t :=
+theorem extCollapse_toISKQuotient (t : ISKSubtype) :
+    extCollapse (toISKQuotient t) = toExtLayer t :=
   rfl
 
 /-- Every extensional class is the collapse of its operational class. -/
@@ -148,18 +148,18 @@ theorem extCollapse_surjective : Function.Surjective extCollapse := by
   intro q
   induction q using Quotient.ind with
   | _ t =>
-      exact ⟨toInvariantLayer t, rfl⟩
+      exact ⟨toISKQuotient t, rfl⟩
 
 /-- The collapse is strict: `S K K` and `I` have the same extensional image
 but different operational classes. -/
 theorem extCollapse_strict :
-    extCollapse (toInvariantLayer skkISK) = extCollapse (toInvariantLayer iskI) ∧
-      toInvariantLayer skkISK ≠ toInvariantLayer iskI := by
+    extCollapse (toISKQuotient skkISK) = extCollapse (toISKQuotient iskI) ∧
+      toISKQuotient skkISK ≠ toISKQuotient iskI := by
   constructor
   · calc
-      extCollapse (toInvariantLayer skkISK) = toExtLayer skkISK := rfl
+      extCollapse (toISKQuotient skkISK) = toExtLayer skkISK := rfl
       _ = toExtLayer iskI := Quotient.sound appEq_skk_id
-      _ = extCollapse (toInvariantLayer iskI) := rfl
+      _ = extCollapse (toISKQuotient iskI) := rfl
   · intro hq
     have hmk : Quotient.mk operEqSetoid skkISK = Quotient.mk operEqSetoid iskI := hq
     have hop : OperEq skkISK iskI :=

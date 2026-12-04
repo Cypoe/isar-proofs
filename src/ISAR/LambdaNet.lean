@@ -37,7 +37,7 @@ subset of net-space where Lamping's abstract algorithm is defined.
 
 `lambdaObs` composes `nfBounded → readback → compileISK → ⟦·⟧`, so
 the λ regime's observation of a net is a class in the **same**
-`InvariantLayer` (`Quotient operEqSetoid`) that observes ISK terms —
+`ISKQuotient` (`Quotient operEqSetoid`) that observes ISK terms —
 cross-carrier `sim` is literal, not a bespoke per-regime mapping.
 `LObs` is four-valued: `.nf` a layer class, `.superposed` a
 non-degenerate nf (each its own class — no semantic quotient claimed),
@@ -371,7 +371,7 @@ def compileISK (t : LTerm) : ISKSubtype :=
     (`NetLayer` — rewrite+iso classes, not literal syntax), or the two
     failure modes. -/
 inductive LObs (rt : RuleTable) where
-  | nf : InvariantLayer → LObs rt
+  | nf : ISKQuotient → LObs rt
   | superposed : NetLayer rt → LObs rt
   | divergent
   | refused
@@ -384,7 +384,7 @@ def lambdaObs (rt : RuleTable) (fuel : Nat) (n : Net) : LObs rt :=
   match nfBounded rt fuel n with
   | .nf n' =>
     match readback n' with
-    | some t => .nf (toInvariantLayer (compileISK t))
+    | some t => .nf (toISKQuotient (compileISK t))
     | none => .superposed (toNetLayer rt n')
   | .divergent => .divergent
   | .refused => .refused
@@ -490,13 +490,13 @@ example : (nfNet γδε 16 (compile! kApp)).bind readback
 -- Invariant Layer class — observational equivalence of running
 -- programs, literal.
 example : lambdaObs γδε 16 (compile! idApp)
-    = .nf (toInvariantLayer (compileISK (.var 0))) := rfl
+    = .nf (toISKQuotient (compileISK (.var 0))) := rfl
 example : lambdaObs γδε 16 (compile! idApp)
     = lambdaObs γδε 8 (compile! (.var 0)) := rfl
 example : lambdaObs γδε 16 (compile! dupApp)
-    = .nf (toInvariantLayer (compileISK (.app (.var 0) (.var 0)))) := rfl
+    = .nf (toISKQuotient (compileISK (.app (.var 0) (.var 0)))) := rfl
 example : lambdaObs γδε 16 (compile! idId)
-    = .nf (toInvariantLayer (compileISK (.abs (.var 0)))) := rfl
+    = .nf (toISKQuotient (compileISK (.abs (.var 0)))) := rfl
 
 -- The non-degenerate class: a bare δ at the interface reads back to
 -- nothing — superposition, honestly named, not refused.

@@ -543,7 +543,7 @@ export const SYSTEMS = [
     description: "Identity carrier in Barker's iota orbit. I x = x. In the iota basis, it has a leaf size of 3 nodes: (ιι)ι.",
     encoding: "(ιι)ι",
     rewriteRules: ["I x → x"],
-    bisimQuotient: "InvariantLayer",
+    bisimQuotient: "ISKQuotient",
     color: "#6daa45",
     notable: "Leaf size of 3 nodes in the iota tree basis",
     quotientClass: "Substrate",

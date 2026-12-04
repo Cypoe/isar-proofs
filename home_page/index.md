@@ -1,13 +1,13 @@
 ---
 layout: default
 title: "ISAR: Invariant Kernel for Closed Computational Dialects"
-description: "A Lean 4 formalization of a combinatory substrate whose observational quotient is the terminal object in the category of closed computational dialects."
+description: "A Lean 4 formalization of a combinatory substrate, its ISK operational quotient, and representation-free exact quotient interfaces."
 usemathjax: true
 ---
 
 # ISAR: Invariant Kernel for Closed Computational Dialects
 
-**ISAR** is a Lean 4 formalization of a four-operator combinatory calculus (`norm`, `konst`, `comp`, `dup`) and its observational quotient, the **Invariant Layer** (`InvariantLayer := ISKSubtype / OperEq`). The central result is `morphism_uniqueness`: the Invariant Layer is the terminal object in the category of admissible semantic kernels, so every closed dialect &mdash; lambda calculus, term rewriting, stack bytecode, hereditarily finite sets, linear interaction nets &mdash; admits a unique structure-preserving morphism into it. All theorems are machine-checked in Lean 4 with no `sorry`.
+**ISAR** is a Lean 4 formalization of a four-operator combinatory calculus (`norm`, `konst`, `comp`, `dup`) and its observational quotient, the chart-scoped **ISKQuotient** (`ISKQuotient := ISKSubtype / OperEq`). One central legacy result is `morphism_uniqueness`: the ISK kernel is terminal in the formally stated category of admissible semantic kernels, so closed dialects in that category &mdash; lambda calculus, term rewriting, stack bytecode, hereditarily finite sets, linear interaction nets &mdash; admit unique structure-preserving morphisms into it. The newer representation-free invariant-layer interface is `GArrowFlow.InvariantLayer`, the exact hom-quotient of a wiring chart, not the SKI quotient. All theorems are machine-checked in Lean 4 with no `sorry`.
 
 ---
 
@@ -15,12 +15,12 @@ usemathjax: true
 
 * **[Interactive Blueprint]({{ site.baseurl }}/blueprint/)** &mdash; Theorem dependency graph with per-node Lean verification status.
 * **[Monograph PDF]({{ site.baseurl }}/pdf/blueprint_monograph.pdf)** &mdash; Full monograph: all modules and phases.
-* **[Paper A PDF]({{ site.baseurl }}/pdf/blueprint_paper_a.pdf)** &mdash; Calculus, confluence, Invariant Layer, category-theoretic terminality, dialect views.
+* **[Paper A PDF]({{ site.baseurl }}/pdf/blueprint_paper_a.pdf)** &mdash; Calculus, confluence, ISK quotient, category-theoretic terminality, dialect views.
 * **[Paper B PDF]({{ site.baseurl }}/pdf/blueprint_paper_b.pdf)** &mdash; HF set interpretation, view pluralism, Futamura projections.
 * **[Paper C PDF]({{ site.baseurl }}/pdf/blueprint_paper_c.pdf)** &mdash; Linear duplication, optimal kernels, matrix geometry; metric completion remains named axioms.
 * **[Lean API Docs]({{ site.baseurl }}/docs/)** &mdash; Generated documentation for the Lean 4 source.
 * **[Formal Systems Zoo]({{ site.baseurl }}/zoo/)** &mdash; Executable dialect explorer: SKI, Iota, lambda, TRS, bytecode.
-* **[Demos]({{ site.baseurl }}/visualizations/)** &mdash; Kernel geometry and invariant layer interactive diagrams.
+* **[Demos]({{ site.baseurl }}/visualizations/)** &mdash; Kernel geometry and quotient-layer interactive diagrams.
 * **[GitHub](https://github.com/cypoe/isar-proofs)** &mdash; Source, proofs, and build instructions.
 
 ---
@@ -30,8 +30,8 @@ usemathjax: true
 ### 1. Confluence and Normal Forms
 The `ITerm` calculus with operators `norm`, `konst`, `comp`, `dup` is proven confluent: every term has at most one normal form. `S` is constructively derived from the basis. A bracket-abstraction compiler maps de Bruijn lambda terms to `ITerm` and is proven to preserve beta-reduction steps.
 
-### 2. Terminality of the Invariant Layer
-`InvariantLayer := ISKSubtype / OperEq` is proven to be the terminal object in the category of admissible semantic kernels (`morphism_uniqueness`). Lambda, TRS, bytecode, HF-set, and quantity-kernel interpretations each yield a unique factorization morphism. The layer is not postulated as a universal structure; it is derived as the quotient of a concrete calculus and proven terminal within a formally stated category.
+### 2. Terminality of the ISK Chart Quotient
+`ISKQuotient := ISKSubtype / OperEq` is proven to be terminal in the legacy category of admissible semantic kernels (`morphism_uniqueness`). Lambda, TRS, bytecode, HF-set, and quantity-kernel interpretations each yield a unique factorization morphism in that formally stated chart category. This is not the representation-free invariant-layer claim: the latter is now the exact `GArrowFlow` hom-quotient interface.
 
 ### 3. Futamura projections (mix formulation)
 Substitution soundness (`futamura_first`) is proved at the meta specializer. Object-level 2nd/3rd projections are mix instantiations over `PESetup` (`specTerm` + `selfApp`). `TrivialPE` shows mix+selfApp alone need not optimize; fragment `OptimizingPE` (identity/konstβ folds) proves `Nontrivial`. Full Jones–Gomard–Sestoft BTA for all of ISAR remains open.
@@ -46,7 +46,7 @@ Substitution soundness (`futamura_first`) is proved at the meta specializer. Obj
 | Lean Module | Content | Status |
 | :--- | :--- | :--- |
 | `ISAR.lean` | Syntax, reduction, confluence, basis completeness | **Verified** |
-| `InvariantLayer.lean` | Quotient construction, linear fragment, fuel certificate | **Verified** |
+| `ISKQuotient.lean` | Quotient construction, linear fragment, fuel certificate | **Verified** |
 | `LambdaFragment.lean` | Bracket abstraction, beta-simulation | **Verified** |
 | `TensorSemantics.lean` | Tensor denotation, compositionality, separation | **Verified** |
 | `KernelCategory.lean` | Terminal object, `morphism_uniqueness` | **Verified** |

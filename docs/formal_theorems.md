@@ -76,7 +76,7 @@ The semantic views are structured category-theoretically in **[KernelCategory.le
   $$ \text{decode} : C \to \text{ITerm} $$
   subject to soundness and congruence axioms.
 * **KernelHom**: A morphism $h : C_1 \to C_2$ between carrier types preserving both the application operation and the decoding mapping.
-* **InvariantLayer**: The operational quotient type constructed in **[InvariantLayer.lean](https://github.com/Cypoe/ISAR-proofs/blob/master/src/ISAR/InvariantLayer.lean)** modulo `OperEq` (joinability). We prove `app_congruence`, establishing that:hat:
+* **ISKQuotient**: The operational quotient type constructed in **[ISKQuotient.lean](https://github.com/Cypoe/ISAR-proofs/blob/master/src/ISAR/ISKQuotient.lean)** modulo `OperEq` (joinability). We prove `app_congruence`, establishing that:hat:
   $$ [f] \cdot [x] \ \triangleq \ [f \cdot x] $$
   is a well-defined application operator on the quotient.
 
@@ -99,7 +99,7 @@ To establish the categorical foundation of view-independence, we define the cate
          │                     │
   decode │                     │ [id]
          ▼                     ▼
-       ITerm ───────────────► InvariantLayer
+       ITerm ───────────────► ISKQuotient
                     Π
 ```
   Where $\Pi$ is the canonical quotient projection. By terminality, every other substrate $M$ is a gauge of ISAR: any computational dialect is mediated by a unique morphism into the invariant layer rather than a mere arbitrary syntactic encoding.

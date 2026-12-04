@@ -90,7 +90,7 @@
     <button class="toggle" data-theme-toggle aria-label="Toggle theme">&#9788;</button>
   </header>
   <h1>Dialect Comparator</h1>
-  <p class="subtitle">Compare any two ISAR dialects side-by-side. Different surface syntax, same InvariantLayer quotient — extensionally equal terms collapse to the same normal form. <span class="theorem-ref">ISAR.morphism_uniqueness</span></p>
+  <p class="subtitle">Compare any two ISAR dialects side-by-side. Different surface syntax, same ISK chart quotient — operationally equal terms collapse to the same ISKQuotient class. <span class="theorem-ref">ISAR.morphism_uniqueness</span></p>
 
   <div class="compare-grid">
     <div class="panel">
@@ -111,7 +111,7 @@
 
   <div class="card" style="margin-bottom:1rem">
     <h2>Cross-dialect unification</h2>
-    <p style="font-size:.82rem;color:var(--muted);margin-bottom:.75rem">Enter an ITerm-kernel expression. Both dialects compile it to ITerm; the shared normal form in InvariantLayer demonstrates extensional collapse.</p>
+    <p style="font-size:.82rem;color:var(--muted);margin-bottom:.75rem">Enter an ITerm-kernel expression. Both dialects compile it to ITerm; the shared normal form in ISKQuotient demonstrates extensional collapse.</p>
     <div class="row" style="gap:.75rem">
       <div style="flex:1;min-width:200px">
         <div style="font-size:.72rem;color:var(--muted);margin-bottom:.25rem">Kernel expression</div>
@@ -119,7 +119,7 @@
       </div>
     </div>
     <div class="row" style="margin-top:.5rem">
-      <button class="btn" onclick="unify()">Unify in InvariantLayer</button>
+      <button class="btn" onclick="unify()">Unify in ISKQuotient</button>
       <button class="btn ghost sm" onclick="document.getElementById('unify-input').value='konst · x · y';unify()">konst·x·y</button>
       <button class="btn ghost sm" onclick="document.getElementById('unify-input').value='comp · f · g · x';unify()">comp·f·g·x</button>
       <button class="btn ghost sm" onclick="document.getElementById('unify-input').value='ss · konst · konst · x';unify()">S·K·K·x</button>
@@ -157,7 +157,7 @@ const DIALECTS = {
     name:'HF Sets (ZFC)', lean:'ISAR.HF_Kernel', file:'HFSetEncoding.lean',
     status:'proved', foundation:'Hereditarily finite sets (ZFC minus infinity)',
     basis:'∅ and ∪{·} constructors encoded via Ackermann bijection',
-    reduction:'Set-theoretic operations → InvariantLayer application',
+    reduction:'Set-theoretic operations → ISKQuotient application',
     uniqueness:'Yes — HF_Kernel_factorization',
     extensionality:'{a,b} ≡op {b,a} in the quotient',
     fixed_points:'N/A — set theory is not a term-rewriting dialect',
@@ -200,7 +200,7 @@ const DIALECTS = {
   quantity:{
     name:'Quantity Kernel', lean:'—', file:'—',
     status:'conjectural', foundation:'SI dimensional quantities + tensor products',
-    basis:'Conjectured: monoidal kernel over InvariantLayer',
+    basis:'Conjectured: monoidal kernel over ISKQuotient',
     reduction:'Dimensional analysis → kernel morphism (not yet formalized)',
     uniqueness:'Conjectural',
     extensionality:'kg·m/s² ≡ N (if encodable)',
@@ -382,7 +382,7 @@ function unify(){
     const t=parse(src);
     const nf=normalize(t);
     const nfStr=showTerm(nf);
-    res.innerHTML=`<div class="label">Shared InvariantLayer representative</div>
+    res.innerHTML=`<div class="label">Shared ISKQuotient representative</div>
       <div class="shared-nf">${nfStr}</div>
       <div style="font-size:.75rem;color:var(--muted);margin-top:.35rem">All dialects that encode this expression share the normal form above in the quotient — regardless of surface syntax differences.</div>`;
   } catch(e){

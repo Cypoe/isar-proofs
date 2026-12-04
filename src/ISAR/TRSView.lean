@@ -82,7 +82,7 @@ Decode an OperEq-class to a TRS observation.
 Well-defined because `trs_encode ∘ decode_raw = id` on `ISKSubtype`, so OperEq
 of substrate terms induces `trs_obs_eq` of decodings — no `canonical_rep` / choice.
 -/
-def trs_decode (q : InvariantLayer) : TTermObs :=
+def trs_decode (q : ISKQuotient) : TTermObs :=
   Quotient.lift
     (fun t : ISKSubtype => Quotient.mk trsObsSetoid (decode_raw t))
     (fun a b (h : OperEq a b) => by

@@ -60,7 +60,7 @@ CREATE TABLE NAMES (
 The mathematical core of the stack is implemented and mechanically verified in **Lean 4**:
 
 * **[ISAR.lean](https://github.com/Cypoe/ISAR-proofs/blob/master/src/ISAR.lean)**: Defines the symbolic term algebra `ITerm` and the one-step reduction relation `IStep`. It proves the confluence of parallel reductions and the uniqueness of normal forms for the combinator fragment.
-* **[InvariantLayer.lean](https://github.com/Cypoe/ISAR-proofs/blob/master/src/ISAR/InvariantLayer.lean)**: Establishes operational equivalence `OperEq` (joinability) on terms. It proves that `OperEq` is an equivalence relation and constructs the quotient type `InvariantLayer`. It also proves that term application (`InvariantLayer.app`) is well-defined on equivalence classes (`app_congruence`).
+* **[ISKQuotient.lean](https://github.com/Cypoe/ISAR-proofs/blob/master/src/ISAR/ISKQuotient.lean)**: Establishes operational equivalence `OperEq` (joinability) on terms. It proves that `OperEq` is an equivalence relation and constructs the quotient type `ISKQuotient`. It also proves that term application (`ISKQuotient.app`) is well-defined on equivalence classes (`app_congruence`).
 * **[TensorSemantics.lean](https://github.com/Cypoe/ISAR-proofs/blob/master/src/ISAR/TensorSemantics.lean)**: Defines the semantic mapping `denot` from terms to `TensorSpace` and verifies the extensional soundness (`denot_sound`) of the rewrite rules.
 * **[IotaView.lean](https://github.com/Cypoe/ISAR-proofs/blob/master/src/ISAR/IotaView.lean)**: Implements the Barker Iota universal combinator dialect, encoding/decoding maps, and verifies the round-trip correctness.
 * **SQLite & egglog Runtime**: The Python prototype (`isar.py` and `isar_ski_kernel.py`) implements this relational schema, evaluating terms by performing SQL queries that execute tensor contraction steps.
@@ -86,13 +86,13 @@ Any admissible closed formalism enters the stack through a uniform, four-stage l
 ### A. Lambda Calculus
 * **Encode**: compilation of lambda terms (with de Bruijn indices) into `ITerm` via bracket abstraction (`compile` in `LambdaFragment.lean`).
 * **Kernel**: Evaluation of the compiled term under `IStepBasis` rules.
-* **Quotient**: Observational equivalence classes in `InvariantLayer` identify lambda terms that have the same reduction behavior.
+* **Quotient**: Observational equivalence classes in `ISKQuotient` identify lambda terms that have the same reduction behavior.
 * **Decode**: Translates normal form `ITerm` back to normal form lambda terms.
 
 ### B. Hereditarily Finite (HF) Sets
 * **Encode**: Maps set constructors (`empty`, `pair`, `union`) to corresponding algebraic combinator terms in `HFSetEncoding.lean`.
 * **Kernel**: Reduces the terms to canonical forms.
-* **Quotient**: Syntactically distinct terms representing the same set (e.g., $\{a, b\}$ and $\{b, a\}$) project to the same element in the `InvariantLayer` quotient.
+* **Quotient**: Syntactically distinct terms representing the same set (e.g., $\{a, b\}$ and $\{b, a\}$) project to the same element in the `ISKQuotient` quotient.
 * **Decode**: Maps terms back to `HF` set trees.
 
 ### C. Term Rewriting Systems (TRS)
@@ -110,7 +110,7 @@ Any admissible closed formalism enters the stack through a uniform, four-stage l
 ### E. Barker Iota
 * **Encode**: Translates Barker iota trees to prefix application terms in `IotaView.lean`.
 * **Kernel**: Evaluates the iota terms via `IStep` contractions.
-* **Quotient**: Projects terms onto equivalence classes in `InvariantLayer`, showing how the iota orbit closure maps to the four carriers.
+* **Quotient**: Projects terms onto equivalence classes in `ISKQuotient`, showing how the iota orbit closure maps to the four carriers.
 * **Decode**: Reconstructs the simplified iota trees.
 
 ---
@@ -121,8 +121,8 @@ The fundamental architectural finding is that **the invariant layer is represent
 
 1. **Total Encoder**: $E_F : \text{Term}_F \to \text{ITerm}$ maps the dialect syntax to the substrate.
 2. **Substrate Evaluation**: The common reduction relation `IRed` performs the computation.
-3. **Quotient Projection**: The canonical quotient map $\Pi : \text{ITerm} \to \text{InvariantLayer}$ abstracts away representation-specific syntax.
-4. **Decoder**: $D_F : \text{InvariantLayer} \to \text{Term}_F$ reconstructs the result in the target domain.
+3. **Quotient Projection**: The canonical quotient map $\Pi : \text{ITerm} \to \text{ISKQuotient}$ abstracts away representation-specific syntax.
+4. **Decoder**: $D_F : \text{ISKQuotient} \to \text{Term}_F$ reconstructs the result in the target domain.
 
 Because this factorization is proven sound and unique for all admissible dialects, we do not require custom translators; compiling from Dialect A to Dialect B is simply the composition of A's encoder with B's decoder:
 $$ \text{Compile}_{A \to B} = D_B \circ \Pi \circ E_A $$

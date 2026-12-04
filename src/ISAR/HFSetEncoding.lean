@@ -15,7 +15,7 @@ namespace ISAR
   (syntactic HF trees are not unique).
 * `subToNat` / `natToSub` is a Gödel numbering of the ISK fragment.
 * `layerToNat` / `natToLayer` is a **constructed** `noncomputable` bijection
-  `Nat ≃ InvariantLayer`: enumerate OperEq classes in min-Gödel order
+  `Nat ≃ ISKQuotient`: enumerate OperEq classes in min-Gödel order
   (k-th least code of a class). Not `canonical_rep`. `natToLayer_inverse` is
   not `rfl` on raw Gödel numbers of non-minimal terms (`godelClass 3`).
 -/
@@ -183,20 +183,20 @@ theorem fromNat_toNat_ext (x : HF) : ExtEq (fromNat (toNat x)) x :=
 open Classical
 
 /-- The OperEq class of the ISK term with Gödel number `n`. Surjective, not injective. -/
-def godelClass (n : Nat) : InvariantLayer :=
+def godelClass (n : Nat) : ISKQuotient :=
   Quotient.mk _ (natToSub n)
 
-theorem godelClass_surjective (q : InvariantLayer) : ∃ n, godelClass n = q :=
+theorem godelClass_surjective (q : ISKQuotient) : ∃ n, godelClass n = q :=
   Quotient.inductionOn q fun t => ⟨subToNat t, by rw [godelClass, subToNat_inverse]⟩
 
 /-- Least Gödel number of an OperEq class. -/
-noncomputable def minCode (q : InvariantLayer) : Nat :=
+noncomputable def minCode (q : ISKQuotient) : Nat :=
   Nat.find (godelClass_surjective q)
 
-theorem minCode_spec (q : InvariantLayer) : godelClass (minCode q) = q :=
+theorem minCode_spec (q : ISKQuotient) : godelClass (minCode q) = q :=
   Nat.find_spec (godelClass_surjective q)
 
-theorem minCode_min {q : InvariantLayer} {m : Nat} (hm : m < minCode q) :
+theorem minCode_min {q : ISKQuotient} {m : Nat} (hm : m < minCode q) :
     godelClass m ≠ q :=
   Nat.find_min (godelClass_surjective q) hm
 
@@ -207,7 +207,7 @@ def isMinCode (n : Nat) : Prop :=
 theorem isMinCode_zero : isMinCode 0 :=
   fun m hm => (Nat.not_lt_zero m hm).elim
 
-theorem minCode_isMin (q : InvariantLayer) : isMinCode (minCode q) := by
+theorem minCode_isMin (q : ISKQuotient) : isMinCode (minCode q) := by
   intro m hm hmeq
   exact minCode_min hm (hmeq.trans (minCode_spec q))
 
@@ -335,23 +335,23 @@ theorem kSpine_OperEq_eq {i j : Nat} (h : OperEq (kSpineSub i) (kSpineSub j)) : 
   exact kSpine_injective (ei.trans ej.symm)
 
 theorem kSpine_layer_inj {i j : Nat}
-    (h : toInvariantLayer (kSpineSub i) = toInvariantLayer (kSpineSub j)) : i = j :=
+    (h : toISKQuotient (kSpineSub i) = toISKQuotient (kSpineSub j)) : i = j :=
   kSpine_OperEq_eq (Quotient.exact h)
 
 theorem minCode_kSpine_inj {i j : Nat}
-    (h : minCode (toInvariantLayer (kSpineSub i)) = minCode (toInvariantLayer (kSpineSub j))) :
+    (h : minCode (toISKQuotient (kSpineSub i)) = minCode (toISKQuotient (kSpineSub j))) :
     i = j := by
-  have hi := minCode_spec (toInvariantLayer (kSpineSub i))
-  have hj := minCode_spec (toInvariantLayer (kSpineSub j))
+  have hi := minCode_spec (toISKQuotient (kSpineSub i))
+  have hj := minCode_spec (toISKQuotient (kSpineSub j))
   exact kSpine_layer_inj (hi.symm.trans (h ▸ hj))
 
 theorem exists_minCode_of_rank (k : Nat) :
     ∃ n, isMinCode n ∧ minCodeRank n = k := by
   let spines : Finset Nat :=
-    (Finset.range (k + 1)).image fun i => minCode (toInvariantLayer (kSpineSub i))
+    (Finset.range (k + 1)).image fun i => minCode (toISKQuotient (kSpineSub i))
   have hcard : spines.card = k + 1 := by
     change ((Finset.range (k + 1)).image
-        (fun i => minCode (toInvariantLayer (kSpineSub i)))).card = k + 1
+        (fun i => minCode (toISKQuotient (kSpineSub i)))).card = k + 1
     rw [Finset.card_image_of_injective]
     · simp [Finset.card_range]
     · intro i j hij
@@ -365,7 +365,7 @@ theorem exists_minCode_of_rank (k : Nat) :
   have hsub : spines ⊆ (Finset.range N).filter isMinCode := by
     intro n hn
     rcases Finset.mem_image.mp hn with ⟨i, -, rfl⟩
-    have hmin := minCode_isMin (toInvariantLayer (kSpineSub i))
+    have hmin := minCode_isMin (toISKQuotient (kSpineSub i))
     have hle := Finset.le_max' spines _ hn
     simp [Finset.mem_filter, Finset.mem_range, hmin]
     omega
@@ -386,14 +386,14 @@ theorem minCodeEnum_rank (k : Nat) : minCodeRank (minCodeEnum k) = k :=
   (Nat.find_spec (exists_minCode_of_rank k)).2
 
 /-- Index of an OperEq class in min-Gödel order. Not the raw Gödel number. -/
-noncomputable def layerToNat (q : InvariantLayer) : Nat :=
+noncomputable def layerToNat (q : ISKQuotient) : Nat :=
   minCodeRank (minCode q)
 
 /-- The k-th OperEq class in min-Gödel order. Not `Quotient.mk (natToSub k)`. -/
-noncomputable def natToLayer (k : Nat) : InvariantLayer :=
+noncomputable def natToLayer (k : Nat) : ISKQuotient :=
   godelClass (minCodeEnum k)
 
-theorem layerToNat_inverse (q : InvariantLayer) : natToLayer (layerToNat q) = q := by
+theorem layerToNat_inverse (q : ISKQuotient) : natToLayer (layerToNat q) = q := by
   unfold natToLayer layerToNat
   have hmin := minCode_isMin q
   have hrk : minCodeRank (minCodeEnum (minCodeRank (minCode q))) = minCodeRank (minCode q) :=
@@ -428,13 +428,13 @@ theorem layerToNat_godelClass_three_ne :
   rw [h, natToLayer_inverse]
   decide
 
-noncomputable def HF_encode (c : HF) : InvariantLayer :=
+noncomputable def HF_encode (c : HF) : ISKQuotient :=
   natToLayer (toNat c)
 
 noncomputable def encode_raw (c : HF) : ISKSubtype :=
-  InvariantLayer.canonical_rep (HF_encode c)
+  ISKQuotient.canonical_rep (HF_encode c)
 
-noncomputable def decode_layer (q : InvariantLayer) : HF :=
+noncomputable def decode_layer (q : ISKQuotient) : HF :=
   fromNat (layerToNat q)
 
 noncomputable def decode_term (t : ISKSubtype) : HF :=
@@ -445,7 +445,7 @@ theorem decode_layer_HF_encode (c : HF) : ExtEq (decode_layer (HF_encode c)) c :
   rw [natToLayer_inverse]
   exact fromNat_toNat_ext c
 
-theorem HF_encode_decode_layer (q : InvariantLayer) : HF_encode (decode_layer q) = q := by
+theorem HF_encode_decode_layer (q : ISKQuotient) : HF_encode (decode_layer q) = q := by
   unfold HF_encode decode_layer
   rw [toNat_fromNat, layerToNat_inverse]
 

@@ -2,13 +2,13 @@
 
 [![Lean](https://github.com/Cypoe/ISAR-proofs/actions/workflows/lean.yml/badge.svg)](https://github.com/Cypoe/ISAR-proofs/actions/workflows/lean.yml)
 
-ISAR is a Lean 4 formalization of a minimal combinatory calculus whose operational quotient — the **Invariant Layer** — is the terminal object in a stated category of closed computational dialects (`Kernel`). Lambda calculus, term rewriting systems, stack VM bytecode, hereditarily finite sets, and linear interaction nets are modelled as views that factor through this quotient via structure-preserving morphisms. Modules are machine-checked; see [STATUS](STATUS.md) for axiom / vacuity notes and a dated **program status / next** list (sorry-free ≠ non-vacuous).
+ISAR is a Lean 4 formalization of a minimal combinatory calculus whose operational quotient — now explicitly the chart-scoped **ISKQuotient** — is the terminal object in a stated legacy category of closed computational kernels (`Kernel`). Lambda calculus, term rewriting systems, stack VM bytecode, hereditarily finite sets, and linear interaction nets are modelled as views that factor through this chart quotient via structure-preserving morphisms. The representation-free invariant-layer interface is separately `GArrowFlow.InvariantLayer`, the exact hom-quotient interface in `GArrowInvariant.lean`. Modules are machine-checked; see [STATUS](STATUS.md) for axiom / vacuity notes and a dated **program status / next** list (sorry-free ≠ non-vacuous).
 
 Related literature for the intended claims: Rutten–Aczel (coalgebras), Abramsky–Ong (applicative bisimilarity), Jones/Gomard/Sestoft (partial evaluation). Terminality is relative to the formal `Kernel` interface, not a claim that other calculi lack models or encodings.
 
 The core factorization pattern is:
-$$\text{Encoder} \to \text{Kernel} \to \text{Quotient (InvariantLayer)} \to \text{Decoder}$$
-Different formalisms are the views/decoders; the quotient is the shared observational presentation.
+$$\text{Encoder} \to \text{Kernel} \to \text{Quotient (ISKQuotient)} \to \text{Decoder}$$
+Different formalisms are the views/decoders; the quotient is the shared observational presentation **within the ISK chart**.
 
 ---
 
@@ -18,7 +18,7 @@ Different formalisms are the views/decoders; the quotient is the shared observat
 
 1. **[ISAR.lean](ISAR.lean)** — Syntax, rewrite rules, confluence, unique normal forms for `ISKTerm`, and basis completeness (derives $S$ from $I, K, W, C, B$).
 
-2. **[InvariantLayer.lean](src/ISAR/InvariantLayer.lean)** — `OperEq` joinability quotient, `app_congruence`, `cd_loop_fuel`, linear fuel certificates.
+2. **[ISKQuotient.lean](src/ISAR/ISKQuotient.lean)** — `OperEq` joinability quotient, `app_congruence`, `cd_loop_fuel`, linear fuel certificates.
 
 2a. **[CanonicalRepresentative.lean](src/ISAR/CanonicalRepresentative.lean)** — `cd` / `cd_loop_fuel` as explicit OperEq representatives; Gross–Knuth: finite `cd` reaches the unique NF iff `HasNF`; unrestricted `canonical_rep_eq` proved (`nf_of_term` = NF or class `exists_rep`).
 
@@ -36,7 +36,7 @@ Different formalisms are the views/decoders; the quotient is the shared observat
 
 7. **[HFSetEncoding.lean](src/ISAR/HFSetEncoding.lean)** — Constructed Ackermann `fromNat` / ISK Gödel numbering; constructed `noncomputable` `layerToNat` / `natToLayer` (min-Gödel enumeration); `HF_encode` / `decode_layer`.
 
-8. **[HFSetSemantics.lean](HFSetSemantics.lean)** — Lifts set constructors to `InvariantLayer`; proves `HF_encode` is a homomorphism.
+8. **[HFSetSemantics.lean](HFSetSemantics.lean)** — Lifts set constructors to `ISKQuotient`; proves `HF_encode` is a homomorphism.
 
 9. **[ZFCInterpretation.lean](ZFCInterpretation.lean)** — `HF_Kernel` instance, interpretation theorem, unique factorization through `ISAR_Kernel`.
 
@@ -72,7 +72,7 @@ Different formalisms are the views/decoders; the quotient is the shared observat
 
 18. **[ISARMatrices.lean](ISARMatrices.lean)** — $4 \times 4$ integer matrices, $I^2 = I$ (idempotency), $(IRAS)^2 = 0$ (nilpotency), gauge equivalence $P K_1 P^{-1} = K_2$.
 
-19. **[InvariantLayer.lean](InvariantLayer.lean)** — `LinearIKTerm`, `dupCount`, `cd_size_lt_LinearIK`, `sufficient_fuel` certificate and `sufficient_fuel_correct`.
+19. **[ISKQuotient.lean](src/ISAR/ISKQuotient.lean)** — `LinearIKTerm`, `dupCount`, `cd_size_lt_LinearIK`, `sufficient_fuel` certificate and `sufficient_fuel_correct`.
 
 20. **[KernelCategory.lean](KernelCategory.lean)** — `ComputableISAR_Kernel_Optimal` with optimal fuel certificate.
 
@@ -167,7 +167,7 @@ Pipeline: presentations → **ObservationRegime** \(\mathcal O\) induces \(\sim_
 2. **CoGen loader shape.** `choose(..., budget, c)` → `LoaderPlan` → `emit` into host_pieces. SERIAL+x86_64 → `fasm`; SIMD/GPU families stub to graph until loaders exist.
 3. Lean `konst_macro` — L1 macro layer; **BCWI ⊬ K** (never derive). BCWIK was construction scaffolding only.
 4. **Not** EAL / Interaction Combinators as semantic source — possible realization backends \(R_{c,\mathcal O}\) only.
-5. **Native fasmg / PE** — assemble/link and real CPU HostPiece; FASM presentation ≠ native exec. Never "InvariantLayer IT".
+5. **Native fasmg / PE** — assemble/link and real CPU HostPiece; FASM presentation ≠ native exec. Never identify `GArrowFlow.InvariantLayer` with an `ITerm`/ISK representation.
 
 ### What this is not
 

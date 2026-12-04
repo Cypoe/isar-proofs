@@ -9,7 +9,7 @@ Thin shapes mirroring `host/cogen.py`. Proofs of loader soundness are later;
 this module records the contract so dialects (e.g. FASM) attach under \(\mathcal O\),
 not as ad-hoc emit.
 
-Bootstrap = Realize under `operEqRegime` + machine context — never InvariantLayer "IT".
+Bootstrap = Realize under `operEqRegime` + machine context — never ISKQuotient "IT".
 -/
 
 /-- Loader family selected by budget (host may stub simd/gpu → graph). -/

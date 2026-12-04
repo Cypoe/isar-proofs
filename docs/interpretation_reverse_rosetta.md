@@ -45,27 +45,27 @@ In **[ReverseRosetta.lean](https://github.com/Cypoe/ISAR-proofs/blob/master/src/
 
 ### Reconstructibility Comparison
 
-* **Lambda / TRS / HF-Sets / VM Bytecode**: These are reconstructible. Since they are closed, their transition dynamics can be mapped to ISAR rewrite steps and projected to the `InvariantLayer` quotient. The decoder can reconstruct the final normal form solely from the operational structure of the quotient class.
+* **Lambda / TRS / HF-Sets / VM Bytecode**: These are reconstructible. Since they are closed, their transition dynamics can be mapped to ISAR rewrite steps and projected to the `ISKQuotient` quotient. The decoder can reconstruct the final normal form solely from the operational structure of the quotient class.
 * **Linear A / Undeciphered Scripts**: Linear A is an ancient, undeciphered script. Even though we can analyze its syntax (the characters and their ordering), we cannot decode its meaning because the external semantic anchors (the spoken language and cultural context) are lost. It is referentially open, and cannot be reconstructed from syntactic relationships alone.
 
 ---
 
-## 3. Invariant Layer vs. Decoders: Formal Distinction or Wordplay?
+## 3. Quotient Layer vs. Decoders: Formal Distinction or Wordplay?
 
-It is easy to dismiss terms like "view-independent semantics" and "decoders" as mere vocabulary shifts for compilers and languages. However, the distinction in the ISAR stack between the **Invariant Layer** and **Decoders** is a mathematically precise algebraic separation, verified by two distinct formal mechanisms:
+It is easy to dismiss terms like "view-independent semantics" and "decoders" as mere vocabulary shifts for compilers and languages. However, the distinction in the ISAR stack between a quotient layer and decoders is a mathematically precise algebraic separation, verified by two distinct formal mechanisms. In the legacy development that quotient layer is the ISK chart quotient; the representation-free invariant-layer interface is separately the exact `GArrowFlow` hom-quotient:
 
 ### A. The Category-Theoretic Proof: Terminality
 In formal logic and category theory, "representation-independence" has a strict definition: it is the **universal property of terminality**. 
 In **[KernelCategory.lean](https://github.com/Cypoe/ISAR-proofs/blob/master/src/ISAR/KernelCategory.lean)**, we prove the uniqueness of morphisms into the ISAR kernel (`morphism_uniqueness`):
 * We define a category of **Semantic Kernels** $\mathcal{K}$, where objects are carrier representations (dialects like Lambda calculus or ZFC sets) and morphisms are structure-preserving maps.
-* We prove that the operational quotient `InvariantLayer` is the **terminal object** in this category.
-* This means that for *any* other admissible representation $K$, there exists a *unique* morphism $h : K \to \text{ISAR\_Kernel}$ factoring through the quotient.
-* This is not a naming convention: it is an algebraic theorem stating that the Invariant Layer is the unique (up to isomorphism) cofinal quotient that retains only the information visible to observational equivalence. Any other view is mathematically guaranteed to factor uniquely through it.
+* We prove that the operational quotient `ISKQuotient` is the **terminal object** in this legacy ISK kernel category.
+* This means that for any other representation $K$ admitted to that category, there exists a *unique* morphism $h : K \to \text{ISAR\_Kernel}$ factoring through the quotient.
+* This is not a naming convention: it is an algebraic theorem stating that the ISK chart quotient is the unique (up to isomorphism) cofinal quotient in that category, retaining only the information visible to its observational equivalence. It is not by itself the representation-free invariant layer of arbitrary wiring charts.
 
 ### B. Geometrical Proof: Gauge Invariance
 In **[ISARMatrices.lean](https://github.com/Cypoe/ISAR-proofs/blob/master/src/ISAR/ISARMatrices.lean)**, we formalize the tensor representation of carriers as matrix transformations. Here, the distinction corresponds directly to the difference between coordinate systems and coordinate-free operators in linear algebra:
 * **The Decoder is a Coordinate System (Basis)**: Syntactic domains and matrix entries are coordinate-dependent (gauge-dependent).
-* **The Invariant Layer is the Coordinate-Free Operator**: The quotient represents the gauge-invariant operational semantics.
+* **The quotient layer is the coordinate-independent operator at that observation level**: The quotient represents the gauge-invariant operational semantics of the chart.
 * We formally prove that any two matrix models $K_1$ and $K_2$ of the substrate are isomorphic under basis conjugation:
   $$ P \cdot K_1 \cdot P^{-1} = K_2 $$
 * This conjugation theorem proves that the representation details (the entries of $K_1$ vs. $K_2$) are gauge shadows, while the terminal quotient state is invariant under conjugation.
@@ -74,11 +74,11 @@ In **[ISARMatrices.lean](https://github.com/Cypoe/ISAR-proofs/blob/master/src/IS
 If this distinction were only verbal:
 1. Changing a decoder would require changing the underlying substrate syntax or rules.
 2. The same substrate state could not support incompatible semantics simultaneously.
-In our verifications, the type `InvariantLayer` is defined once and remains completely static. Yet, we write entirely separate decoders for:
+In our verifications, the type `ISKQuotient` is defined once and remains completely static. Yet, we write entirely separate decoders for:
 * **Mengenlehre** (ZFC sets) in `ZFCInterpretation.lean`
 * **Lambda Calculus** in `LambdaFragment.lean`
 * **Stack VM Bytecode** in `BytecodeView.lean`
-These decoders map disjoint syntactic types (`HFSet`, `LTerm`, `Bytecode`) into the *same* `InvariantLayer` type. The fact that set membership equivalence and VM stack height equivalence can be represented by the same operational quotient class proves that the invariant layer holds the view-independent semantics, while the representation remains strictly delegated to the language-specific decoder.
+These decoders map disjoint syntactic types (`HFSet`, `LTerm`, `Bytecode`) into the *same* `ISKQuotient` type. The fact that set membership equivalence and VM stack height equivalence can be represented by the same operational quotient class proves view-independence inside the ISK chart, while representation remains strictly delegated to the language-specific decoder. It does not make the chart quotient representation-free.
 
 
 ---## 4. Bridge to Concrete Calculi (SKI / iota / X)
@@ -111,7 +111,7 @@ The self-application seed $X$ corresponds to the closure operation $\alpha$ in A
 
 Under Hindley-Milner (HM) typing, the combinators $I, K, S, B, C, A$ type successfully. However, the self-application seed $X = S S K$ cannot be typed because it requires an infinite type equation:
 $$ \alpha \cong \alpha \to \beta $$
-This typing boundary matches the carrier boundary: the self-application seed $X$ lives below typed languages in the untyped invariant layer, serving as a morphism into the terminal substrate rather than a term in any typed dialect.
+This typing boundary matches the carrier boundary: the self-application seed $X$ lives below typed languages in the untyped substrate quotient, serving as a morphism into the terminal ISK kernel rather than as a term in any typed dialect.
 
 ### Tritlo's Y Combinator and Theoretical Closure
 
@@ -138,7 +138,7 @@ We define the formal encoder/decoder pair $(E_{\iota}, D_{\iota})$ embedding Bar
 
 Where the formal theorems of `KernelCategory.lean` prove unique factorization for all admissible closed dialects, the theory **remains silent** regarding open systems. 
 
-Because open systems do not possess operational closure, they cannot be factored through the terminal `ISAR_Kernel` without supplying the external anchors. If a system's semantics change dynamically based on user inputs, network state, or physical sensor readings (as in a robot's physical environment), the static quotient `InvariantLayer` is insufficient to determine the next state. To model these, the environment itself must be treated as a carrier in an extended category, which is an active area of investigation.
+Because open systems do not possess operational closure, they cannot be factored through the terminal `ISAR_Kernel` without supplying the external anchors. If a system's semantics change dynamically based on user inputs, network state, or physical sensor readings (as in a robot's physical environment), the static quotient `ISKQuotient` is insufficient to determine the next state. To model these, the environment itself must be treated as a carrier in an extended category, which is an active area of investigation.
 
 ---
 

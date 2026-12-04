@@ -10,9 +10,9 @@ ISAR.derived_s_beta
 ISAR.translate_preserves_step
 ISAR.ISKSubtype
 ISAR.OperEq
-ISAR.InvariantLayer
-ISAR.InvariantLayer.app
-ISAR.InvariantLayer.canonical_rep
+ISAR.ISKQuotient
+ISAR.ISKQuotient.app
+ISAR.ISKQuotient.canonical_rep
 ISAR.dupCount
 ISAR.cd_size_le_LinearIK
 ISAR.cd_size_lt_LinearIK

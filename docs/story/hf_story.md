@@ -21,14 +21,14 @@ The interpretation is verified across four modules:
    * Defines constructors `HF.empty`, `HF.pair`, and `HF.union`, and proves that they satisfy the set-theoretic axioms (e.g. `mem_empty`, `mem_insert`, `mem_pair`, `mem_union`).
 
 2. **[HFSetEncoding.lean](https://github.com/Cypoe/ISAR-proofs/blob/master/src/ISAR/HFSetEncoding.lean)**:
-   * Establishes a canonical bijection between `InvariantLayer` (the operational quotient of the symbolic ISAR calculus) and `HF` sets.
+   * Establishes a canonical bijection between `ISKQuotient` (the operational quotient of the symbolic ISAR calculus) and `HF` sets.
    * Defines the canonical set encoding `HF_encode` mapping sets to quotient classes, and the decoding mapping `decode_term` mapping symbolic terms to sets.
    * Proves the coherence equations:
      * `decode_term (encode_raw c) = c` (decoding an encoded set yields the same set)
      * `OperEq (encode_raw (decode_term t)) t` (encoding a decoded term yields an operationally equivalent term)
 
 3. **[HFSetSemantics.lean](https://github.com/Cypoe/ISAR-proofs/blob/master/src/ISAR/HFSetSemantics.lean)**:
-   * Lifts set-theoretic constructors to the `InvariantLayer` quotient: `InvariantLayer.empty`, `InvariantLayer.pair`, and `InvariantLayer.union`.
+   * Lifts set-theoretic constructors to the `ISKQuotient` quotient: `ISKQuotient.empty`, `ISKQuotient.pair`, and `ISKQuotient.union`.
    * Proves that the encoding map `HF_encode` is a homomorphism with respect to these operations (preserving empty set, pairing, and union).
 
 4. **[ZFCInterpretation.lean](https://github.com/Cypoe/ISAR-proofs/blob/master/src/ISAR/ZFCInterpretation.lean)**:

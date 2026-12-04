@@ -32,7 +32,7 @@ The formal core now has: confluence and unique NFs; `cd` as a **normalizing stra
 | 2 Jones-optimality | `Futamura.lean` | `JonesOptimal` on `PESetup` (`SelfInterpreter` + `pe_cost` bound). `¬ JonesOptimal TrivialPE`; `¬ JonesOptimal JGS_PE` (no self-interpreter). Toy `JonesIdPE` is Jones-optimal. **Not** 1993 polyvariant mix / cogen; `specTerm` is still `swap`. |
 | 3 UAT / metric freeze | `ISARApproximation.lean` | Freeze **is** the decision, not a placeholder. No metric invented. `ISAR_UAT` stays named. Next wiring is `Metric.Completion` **only after** a metric exists. |
 | 4 SARI `R` empty | `AdmissibleRecurrence.lean` | Theorems `R_empty` / `I_true` from `step_same_quotient` + `q1 ≠ q2`. Kernel half of `recurrence_to_Kernel` unchanged. Remaining softness is empty `R`; nonempty dynamics need a relation not already collapsed by joinability. |
-| 5 `HasNF` AC | `InvariantLayer.lean` / `CanonicalRepresentative.lean` | Computational HasNF section is `nf_of_HasNF_fuel`. `nf_of_term` remains the AC section used by `canonical_rep`. `¬HasNF` is expected (SKI is not SN), not a gap. Not claimed computable. |
+| 5 `HasNF` AC | `ISKQuotient.lean` / `CanonicalRepresentative.lean` | Computational HasNF section is `nf_of_HasNF_fuel`. `nf_of_term` remains the AC section used by `canonical_rep`. `¬HasNF` is expected (SKI is not SN), not a gap. Not claimed computable. |
 | 6 Named leftovers | `QuantityKernel.lean` / `HolonomicCompose.lean` | Four `quantityToNat` axioms stay named. Optional constructed `QuantityCore` (no `String`/`Float`) is encodable. `exp_exp_not_holonomic` stays named (no fake Stanley/Bell proof). |
 
 ### Named axioms that stay named
@@ -56,7 +56,7 @@ The formal core now has: confluence and unique NFs; `cd` as a **normalizing stra
 
 **Phase 4a (CoGen machinery) landed:** choose/emit/adopt + IdentityRealize under \(\mathcal O\) + `MachineContext`.
 
-**Phase 4b (FASM QuotientMap + FasmRealize) landed:** fasmg-ish presentation QuotientMap sharing Bytecode VM; CoGen family=`fasm` piece (`kind=fasm`, reduce=`graph.lo`). No external fasmg. Bootstrap = truthful *representation* — never InvariantLayer “IT”. EAL / IC = \(R_{c,\mathcal O}\) only.
+**Phase 4b (FASM QuotientMap + FasmRealize) landed:** fasmg-ish presentation QuotientMap sharing Bytecode VM; CoGen family=`fasm` piece (`kind=fasm`, reduce=`graph.lo`). No external fasmg. Bootstrap = truthful *representation* — never an identification of the representation-free invariant layer with one `ITerm` chart. EAL / IC = \(R_{c,\mathcal O}\) only.
 
 Do **not**: claim 1993 mix; treat `¬HasNF`/no-fuel as a gap; claim `nf_of_term` computable; repair the withdrawn quine whitepaper; invent a metric this cycle.
 
@@ -103,7 +103,7 @@ Honest JGS claim: `JGS_PE` is **online** PE covering every `IStep` constructor (
 | Location | Item | Status | Notes |
 | :--- | :--- | :--- | :--- |
 | `HFSet.lean` | `testBit_zero_number`, `testBit_shiftl` | **fixed → theorems** | Now `Nat.zero_testBit` / `testBit_two_pow` proofs. |
-| `IotaView.lean` | `iota_encode_decode_canonical` | **fixed → removed** | Was a false-risk “NF stays in ι-image” claim. Dialect now observes `InvariantLayer` (computable `id` decode). |
+| `IotaView.lean` | `iota_encode_decode_canonical` | **fixed → removed** | Was a false-risk “NF stays in ι-image” claim. Dialect now observes `ISKQuotient` (computable `id` decode). |
 | `HolonomicCompose.lean` | `exp_exp_not_holonomic` | **OK** | Named Stanley/Bell analytic fact; not in Mathlib. |
 | `HFSetEncoding.lean` | `fromNat` / `toNat` / `subToNat` / `natToSub` | **constructed** | Ackermann coding + ISK Gödel numbering (`Nat.pair`). `toNat_fromNat` is a theorem; `fromNat_toNat_ext` is `ExtEq`. |
 | `HFSetEncoding.lean` | `layerToNat` / `natToLayer` (+ inverses) | **constructed** | Min-Gödel enumeration of OperEq classes. `noncomputable`. `layerToNat_godelClass_three_ne`: not `rfl` on raw code 3. |
@@ -118,7 +118,7 @@ Honest JGS claim: `JGS_PE` is **online** PE covering every `IStep` constructor (
 | `TRSView` / `BytecodeView` / `IotaView` dialects | Dialect defs | **fixed → computable** | OperEq-quotient observations (`Quotient.lift`); no `canonical_rep`. |
 | `ViewUnification` | `TRS_`/`Bytecode_AdmissibleDialect`, `isomorphism_unification` | **fixed → computable** | Follow dialects. |
 | `BasisCompleteness` | `term_signature`, `term_matrix` | **fixed → computable** | Were unnecessarily marked. |
-| `InvariantLayer` | `nf_of_term`, `canonical_rep` | **OK (necessary)** | AC section used by `canonical_rep`: `Classical.choose` on `HasNF` / `Quotient.exists_rep`. Computational HasNF path: `nf_of_HasNF_fuel`. Not claimed computable. `¬HasNF` expected. |
+| `ISKQuotient` | `nf_of_term`, `canonical_rep` | **OK (necessary)** | AC section used by `canonical_rep`: `Classical.choose` on `HasNF` / `Quotient.exists_rep`. Computational HasNF path: `nf_of_HasNF_fuel`. Not claimed computable. `¬HasNF` expected. |
 | `AdmissibleRecurrence` | `recurrence_to_Kernel` | **OK (necessary)** | Uses `canonical_rep` section. |
 | `HFSetEncoding` / `HFSetSemantics` / `ZFCInterpretation` / `QuantityKernel` | encode/decode/kernels | **OK** | Gödel/Ackermann constructed; `layerToNat` constructed (min-Gödel, `Classical`/`Nat.find`); `quantityToNat` remains named; `QuantityCore` constructed encodable fragment; `canonical_rep` for sections. |
 | `ViewUnification` | `encode_from_sig`, `eval_to_nf`, SN dialect bridge | **OK** | `Classical.choose` / WF recursion choice. |
@@ -143,7 +143,7 @@ Sorry-free compilation does **not** imply non-vacuous content. Checklist for mai
 | `futamura_second` / `futamura_third` (`PESetup`) | Substantive (conditional) | Mix instantiations. `TrivialPE`: mix/selfApp by `rfl`, `¬ Nontrivial`, `¬ JonesOptimal`. `OptimizingPE`: identity/konstβ fragment folds + tagged residual; mix by size induction, `selfApp` by `rfl`, **`Nontrivial` proved** (`norm·konst`). `JGS_PE`: online PE for the full `IStep` signature (`sβ` unfolds once into a tagged residual); `Nontrivial` proved; `¬ JonesOptimal` (no self-interpreter). Toy `JonesIdPE` is Jones-optimal (`norm` copies the source). 1993 polyvariant offline mix remains open. |
 | Finite `cd` unique section | Substantive | Unique NF iff `HasNF`. Finite `cd` reaches that NF iff `HasNF` (`finite_cd_reaches_NF_iff`); fuel is parallel-chain length, not `term_size`. `¬HasNF` ⇒ no fuel yields `NormalI`. Linear fragment still supplies explicit `term_size` fuel. |
 | HF encoding in `HFSetEncoding` | Constructed | Gödel/Ackermann constructed; `layerToNat` is min-Gödel enumeration (not `canonical_rep`). |
-| `recurrence_to_Kernel` | Bridge | No `Quotient.out` on the carrier quotient: lift decode → `InvariantLayer`, then `canonical_rep` / `cd_loop_fuel`. Unrestricted `canonical_rep_eq` is now a **theorem** (`nf_of_term` uses NF or `exists_rep`; never the false `norm` fallback). |
+| `recurrence_to_Kernel` | Bridge | No `Quotient.out` on the carrier quotient: lift decode → `ISKQuotient`, then `canonical_rep` / `cd_loop_fuel`. Unrestricted `canonical_rep_eq` is now a **theorem** (`nf_of_term` uses NF or `exists_rep`; never the false `norm` fallback). |
 | `fixed_point` in SARI (`I ↔ no R-step`) | Definitional | `I` is defined as no outgoing `R`, so `fixed_point` is `Iff.rfl`. Not derived from `F`. `R_empty` / `I_true` are theorems (`step_same_quotient` + `q1 ≠ q2`). See §4. |
 
 Procedure for re-check after edits: `#print axioms morphism_uniqueness` (and peers) in a Lean session — reject `sorryAx`; expect `Classical.choice` / `propext` until fully constructive sections land.
@@ -173,7 +173,7 @@ The logical chain of verified Lean 4 files is structured as follows:
 
 ```mermaid
 graph TD
-    Kernel["Kernel.lean (SKI & basic reductions)"] --> Invariant["InvariantLayer.lean (Quotient space & cd_loop)"]
+    Kernel["Kernel.lean (SKI & basic reductions)"] --> Invariant["ISKQuotient.lean (ISK quotient space & cd_loop)"]
     Invariant --> Canon["CanonicalRepresentative.lean (cd as OperEq section)"]
     Invariant --> Category["KernelCategory.lean (Kernel & Terminality)"]
     Canon --> Recurrence["AdmissibleRecurrence.lean (IOB/SARI & recurrence_to_Kernel)"]
@@ -186,8 +186,8 @@ graph TD
 * **[Kernel.lean](https://github.com/Cypoe/ISAR-proofs/blob/master/src/ISAR/Kernel.lean)**:
   - Formulates SKI and ITerm (ISAR symbolic core).
   - Proves confluence (`IRed_confluence`) and unique normal forms (`isar_fragment_unique_normal_forms`) via parallel reduction / complete development.
-* **[InvariantLayer.lean](https://github.com/Cypoe/ISAR-proofs/blob/master/src/ISAR/InvariantLayer.lean)**:
-  - Constructs the quotient `InvariantLayer` modulo `OperEq`.
+* **[ISKQuotient.lean](https://github.com/Cypoe/ISAR-proofs/blob/master/src/ISAR/ISKQuotient.lean)**:
+  - Constructs the ISK chart quotient `ISKQuotient` modulo `OperEq`.
   - Defines the normalization loop `cd_loop_fuel`.
 * **[KernelCategory.lean](https://github.com/Cypoe/ISAR-proofs/blob/master/src/ISAR/KernelCategory.lean)**:
   - Defines the category of semantic kernels (`Kernel` objects, `KernelHom` morphisms).
@@ -217,7 +217,7 @@ The following structures and theorems are derived constructively from first-prin
    - Proven in `recurrence_lemma` showing that quotienting by operational equality preserves IOB and yields a constrained `AdmissibleSARI` operational layer.
 4. **Categorical Quotient Kernel (`recurrence_to_Kernel`)**:
    - Constructs a category-theoretic `Kernel` from the recurrence quotient by lifting
-     `decode` into `InvariantLayer` (AC-free) and selecting an ISK representative via
+     `decode` into `ISKQuotient` (AC-free) and selecting an ISK representative via
      `canonical_rep` / complete development (`CanonicalRepresentative.lean`).
    - No longer uses `Quotient.out` on the carrier quotient.
    - Finite `cd` is a unique NF section on `HasNF`; `¬HasNF` terms have no fuel that yields `NormalI`.
@@ -225,7 +225,7 @@ The following structures and theorems are derived constructively from first-prin
 ### Architectural Decision: Modular Bridge vs. Monolithic Rebase
 To unify the stack, we chose to maintain **independence** between the `KernelCategory` framework and `AdmCarrier`, utilizing `recurrence_to_Kernel` as a **bridge lemma**:
 - *Why*: Forcing all category-theoretic semantic views (`Kernel`) to be derived from `AdmCarrier` quotients would impose severe proof obligations on simple views (e.g. HF sets, Stack VMs) that do not naturally use IOB structures.
-- *Representatives*: Carrier decode lifts to `InvariantLayer` without choice; the OperEq section uses `cd` / `cd_loop_fuel` on `HasNF` (`finite_cd_reaches_NF_iff`) and `canonical_rep` in general (`HasNF` choose, else class `exists_rep`). Unrestricted `canonical_rep_eq` is a theorem. Explicit `cd`-based theorems live in `CanonicalRepresentative.lean`.
+- *Representatives*: Carrier decode lifts to `ISKQuotient` without choice; the OperEq section uses `cd` / `cd_loop_fuel` on `HasNF` (`finite_cd_reaches_NF_iff`) and `canonical_rep` in general (`HasNF` choose, else class `exists_rep`). Unrestricted `canonical_rep_eq` is a theorem. Explicit `cd`-based theorems live in `CanonicalRepresentative.lean`.
 
 ---
 

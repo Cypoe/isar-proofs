@@ -93,10 +93,10 @@
     <button class="toggle" data-theme-toggle aria-label="Toggle theme">&#9788;</button>
   </header>
   <h1>Morphism Explorer</h1>
-  <p class="subtitle">The InvariantLayer is the <em>terminal object</em> in the category of admissible semantic kernels. Every dialect admits a <em>unique</em> structure-preserving morphism into it. <span class="theorem-ref">ISAR.morphism_uniqueness</span></p>
+  <p class="subtitle">The ISKQuotient is the <em>terminal object</em> in the legacy category of admissible ISK semantic kernels. Every dialect admitted to that chart category admits a <em>unique</em> structure-preserving morphism into it. <span class="theorem-ref">ISAR.morphism_uniqueness</span></p>
 
   <div class="legend">
-    <div class="legend-item"><div class="legend-dot" style="background:var(--primary)"></div>InvariantLayer (terminal)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--primary)"></div>ISKQuotient (terminal)</div>
     <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div>Dialect (selected)</div>
     <div class="legend-item"><div class="legend-dot" style="background:var(--border)"></div>Dialect (other)</div>
     <svg width="32" height="12"><line x1="0" y1="6" x2="30" y2="6" stroke-width="2" stroke="var(--primary)"/><polygon points="27,3 32,6 27,9" fill="var(--primary)"/></svg>
@@ -147,9 +147,9 @@ const DIALECTS = [
     id:'hf', label:'HF Sets (ZFC)', lean:'ISAR.HF_Kernel',
     morphism:'HF_encode', theorem:'HF_Kernel_factorization',
     status:'proved', file:'HFSetEncoding.lean',
-    desc:'Hereditarily finite sets (ZFC without infinity) encode into the InvariantLayer. Extensionally equal sets — e.g. {a,b} and {b,a} — project to the same equivalence class.',
+    desc:'Hereditarily finite sets (ZFC without infinity) encode into the ISKQuotient. Extensionally equal sets — e.g. {a,b} and {b,a} — project to the same equivalence class.',
     facts:[
-      'HF_encode : HF → InvariantLayer',
+      'HF_encode : HF → ISKQuotient',
       'decode_layer(HF_encode c) = c',
       '{a,b} ≡op {b,a} in the quotient'
     ]
@@ -179,7 +179,7 @@ const DIALECTS = [
     id:'quantity', label:'Quantity Kernel', lean:'—',
     morphism:'quantity_morphism', theorem:'—',
     status:'conjectural', file:'—',
-    desc:'Dimensional quantities (SI units, tensor products) as a semantic kernel. The morphism into InvariantLayer is conjectural — requires formalizing a monoidal structure over the substrate.',
+    desc:'Dimensional quantities (SI units, tensor products) as a semantic kernel. The morphism into ISKQuotient is conjectural — requires formalizing a monoidal structure over the substrate.',
     facts:['Exploratory / not yet formalized','Would require monoidal kernel extension']
   },
 ];
@@ -190,7 +190,7 @@ const STATUS_TAG={proved:'tag-proved',implemented:'tag-impl',conjectural:'tag-co
 // ── Diagram layout ────────────────────────────────────────────────────────────
 // Terminal node at center-right; dialects arranged in a semicircle on the left
 const SVG_W=800, SVG_H=320;
-const TERMINAL = {x:640, y:160, label:'InvariantLayer', sub:'ISKSubtype / OperEq'};
+const TERMINAL = {x:640, y:160, label:'ISKQuotient', sub:'ISKSubtype / OperEq'};
 const DIALECT_POSITIONS = DIALECTS.map((_,i)=>{
   const n=DIALECTS.length;
   const angle = Math.PI*0.15 + (Math.PI*0.7/(n-1))*i;
@@ -254,7 +254,7 @@ function renderDiagram(activeId){
   const tl=document.createElementNS('http://www.w3.org/2000/svg','text');
   tl.setAttribute('x',TERMINAL.x); tl.setAttribute('y',TERMINAL.y-5);
   tl.setAttribute('text-anchor','middle'); tl.setAttribute('font-size','11');
-  tl.setAttribute('font-weight','700'); tl.textContent='InvariantLayer';
+  tl.setAttribute('font-weight','700'); tl.textContent='ISKQuotient';
   const tl2=document.createElementNS('http://www.w3.org/2000/svg','text');
   tl2.setAttribute('x',TERMINAL.x); tl2.setAttribute('y',TERMINAL.y+10);
   tl2.setAttribute('text-anchor','middle'); tl2.setAttribute('font-size','9');
