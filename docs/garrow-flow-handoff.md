@@ -127,3 +127,14 @@ In the current Lean code, the right side of the August square (`ObservationRegim
 - **Remaining of Task 4:** `c99Arrow` chart (item 2) untouched; `DegenerateNet/NetJoin` realization into the observational structure (item 4) is the next major proof — the substitution-splicing commutation theorem is its load-bearing lemma.  The ISK renaming/demotion is now landed: the chart quotient is `ISKQuotient`, and `GArrowInvariant.lean` names the representation-free quotient interface `GArrowFlow.InvariantLayer`.
 
 **Future agents: read `GArrowISK.lean`/`ExtLayer.lean`/`ObsLayer.lean` and frags 0068–0070 before touching Task 4. The single-object ISK chart is not "unimplemented" — it is impossible, and the impossibility is a theorem in this repo.**
+
+---
+
+## 5. Closure: the compiler-correctness boundary is deliberate (decision recorded)
+
+The emitC99-as-`GArrowFlowHom` program was executed through stage 2 and **stopped by decision, not by failure** (frag 0076):
+
+- Stage 1 (`KoruSynArrow`, frag 0075): syntactic Koru chart — leaves are opaque `runK` tasks, `#label` loops exposed as wiring-level `iter` with pointwise adequacy. Landed, green.
+- Stage 2 (`KoruC99Compile`, frag 0076): scalar codec (type-celled static layout, tag table, round-trip evidence), trap semantics, total compilation with compile-time inlining, fixture evidence (`kArith` → 20, `kCount` → 7, with the count case disclosed as compile-time partial evaluation of the finite-oracle idiom). Landed, green.
+- **The unconditional `koruC99Hom` was not built, and that is the correct end state.** `map_congr` is isolated as `KoruC99MapCongrObligation`: it is not an implementation detail but full compiler correctness itself — opening leaf interiors (guards, payload binding, scan-order fallthrough, skip/done/refusal as generated code) is a mini-CompCert project, re-implementing Koru's runtime semantics as verified code generation.
+- **Decision: the Lean side is frozen as the executable specification and differential oracle for `ccomp`.** `FlowDialect.runK`, `GArrowFlow`, `c99Arrow`, the scalar codec, and the `KoruC99MapCongrObligation` are the formal reference semantics and representation contract. Interior compilation is NOT the plan; if a future agent considers it, the correct question is "do we want a verified compiler in Lean" — a project-direction decision, not a task to pick up by inertia.
