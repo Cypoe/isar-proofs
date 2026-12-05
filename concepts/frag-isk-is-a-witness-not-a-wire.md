@@ -218,3 +218,23 @@ wiring trees are not yet single flat C statements — compiling wiring
 into flat C99 (fanin → if/switch, iter → while) is the emitC99-as-
 GArrowFlowHom increment, and it needs a SYNTACTIC Koru chart because
 koruSemanticArrow's homs are semantic functions.
+
+Stage (b.8) — the August square is closed (frag 0074). `GArrowFree`:
+the free/initial `GArrowFlow` over a signature. The construction's
+spine: `HomEq` is `LawEq` — exactly the equational theory of the laws
+and nothing more (denotational equality would quotient in more than
+the laws force — that is what "free" means, mechanically: every
+`GArrowFlow` field discharges by its own `LawEq` constructor). The
+type-theoretic subtlety found and handled honestly: `Quotient.lift`
+needs propositional equality of targets, so interpretation into a
+non-exact chart cannot descend through the quotient — hence two
+charts: `freeArrow` (raw syntax, `HomEq := LawEq`, initial in the
+weak setting) and `freeExactArrow` (its exact quotient, for exact
+targets via `factorQuot`). `freeInterp`'s `sumInv` is identity-shaped
+because object coproduct alignment is definitional by recursion.
+Uniqueness in the sharp intensional form: fixed-object, modulo target
+`HomEq` — full pseudo-uniqueness for weakly coproduct-preserving homs
+named as future work, not faked. Both sides of the square now exist:
+initial wiring syntax (`freeArrow`) and terminal observation quotient
+(`GArrowInvariant`), with `koruSemanticArrow` and `c99Arrow` as two
+independent receiving charts.
