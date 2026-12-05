@@ -25,6 +25,7 @@ import ISAR.FlowDialect
 import ISAR.GArrowFlowCore
 import ISAR.GArrowFlow
 import ISAR.C99Arrow
+import ISAR.KoruSynArrow
 import ISAR.GArrowFree
 import ISAR.GArrowInvariant
 import ISAR.GArrowISK
