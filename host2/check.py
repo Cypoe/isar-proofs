@@ -159,6 +159,28 @@ def _clang():
     return shutil.which("clang")
 
 
+def _koru_roots():
+    """Candidate koru checkouts, most-authoritative first.  The
+    declared mechanisms name the author's absolute paths; elsewhere
+    the same tree sits beside this repo (~/src and w:/src alike) —
+    koru-cypoe before koru: the authority is Cypoe's koru."""
+    roots = []
+    env = os.environ.get("KORU_ROOT")
+    if env:
+        roots.append(env)
+    roots += [os.path.join(_ROOT, "..", "koru-cypoe"),
+              os.path.join(_ROOT, "..", "koru")]
+    return roots
+
+
+def _elan():
+    w = shutil.which("elan")
+    if w:
+        return w
+    p = os.path.expanduser("~/.elan/bin/elan")
+    return p if os.path.isfile(p) else None
+
+
 def _load(spec):
     with open(os.path.join(SPECS, spec), encoding="utf-8") as f:
         return json.load(f)
@@ -954,9 +976,19 @@ def gate():
             if mech:
                 # the bare name may shadow a platform binary (an ELF
                 # 'koruc' beside 'koruc.exe') — prefer the host's
-                # executable spelling, then probe that it runs
+                # executable spelling, then probe that it runs.
+                # Portable resolution: declared path first, then
+                # <koru-root>/zig-out/bin, then PATH.
+                base = mech.replace("\\", "/").rstrip("/").split("/")[-1]
                 cands = [mech + ".exe", mech] if os.name == "nt" \
                     else [mech]
+                for root in _koru_roots():
+                    cands.append(os.path.join(
+                        root, "zig-out", "bin",
+                        base + (".exe" if os.name == "nt" else "")))
+                w = shutil.which(base)
+                if w:
+                    cands.append(w)
                 for cand in cands:
                     if not os.path.exists(cand):
                         continue
@@ -1070,12 +1102,26 @@ def gate():
     # corpus (all must REJECT).  Paths+toolchain live in
     # realizations.json; missing pieces skip, never fail. ----
     fc = None
+    elan_bin = _elan()
     for row in _load("realizations.json")["rows"]:
         if row["id"] == "koru/flowcheck":
             mech = row.get("arm", {}).get("mechanism")
+            if mech and not (os.path.exists(mech["kernel"])
+                             and os.path.exists(mech["checker"])):
+                # declared paths are the author's checkout; resolve
+                # the same verify/semantics files under a discovered
+                # koru root
+                for root in _koru_roots():
+                    k2 = os.path.join(root, "verify", "semantics",
+                                      "FlowKernel.lean")
+                    c2 = os.path.join(root, "verify", "semantics",
+                                      "FlowCheck.lean")
+                    if os.path.exists(k2) and os.path.exists(c2):
+                        mech = {**mech, "kernel": k2, "checker": c2}
+                        break
             if (mech and os.path.exists(mech["kernel"])
                     and os.path.exists(mech["checker"])
-                    and shutil.which("elan")):
+                    and elan_bin):
                 fc = mech
             break
     if fc is None:
@@ -1091,7 +1137,7 @@ def gate():
         fc_dir = os.path.dirname(fc["kernel"])
         if not built_kernel:
             r = subprocess.run(
-                ["elan", "run", fc["toolchain"], "lean",
+                [elan_bin, "run", fc["toolchain"], "lean",
                  "-o", k_olean, fc["kernel"]],
                 capture_output=True, text=True, cwd=fc_dir)
             built_kernel = r.returncode == 0
@@ -1124,7 +1170,7 @@ def gate():
                 with open(cf, "w", encoding="utf-8") as f:
                     f.write("\n".join(sorted(lines)) + "\n")
                 r = subprocess.run(
-                    ["elan", "run", fc["toolchain"], "lean", "--run",
+                    [elan_bin, "run", fc["toolchain"], "lean", "--run",
                      fc["checker"], *extra, cf],
                     capture_output=True, text=True, env=env,
                     cwd=fc_dir)
@@ -1186,7 +1232,14 @@ def gate():
                 continue
             run = subprocess.run([cexe], capture_output=True)
             got = run.returncode & 0xFFFFFFFF
-            if got == expect:
+            # POSIX exit status is the low byte; Windows returns the
+            # full DWORD — same int, two observations (the ccv/h2
+            # legs already compare the byte).
+            if os.name == "nt":
+                match = got == expect
+            else:
+                match = (got & 0xFF) == (expect & 0xFF)
+            if match:
                 ok(f"{dkey}.cc", f"exit {got}")
             else:
                 bad(f"{dkey}.cc", f"exit {got} != {expect}")

@@ -82,7 +82,7 @@ static KExpr *parse_postfix(Tks *s, char **err);
 /* koru puns: `f(x)` binds param `x` from a bare `x`; the pun name
    is the expr's trailing ident (var or field tail).  Defined with
    the lowering helpers; used at parse for PARSE005 parity. */
-static char *pun_name(KExpr *e);
+char *pun_name(KExpr *e);
 
 /* `name: expr` where expr puns to `name` is refused upstream
    (PARSE005 redundant explicit label); a repeated label in one call
